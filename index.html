@@ -1,23 +1,22 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Slide & BGM Sync Studio</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: M PLUS Rounded 1c, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'Hiragino Kaku Gothic ProN', 'Meiryo', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                        sans: ['"M PLUS Rounded 1c"', 'Inter', 'Hiragino Maru Gothic ProN', 'Meiryo', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     }
                 }
             }
@@ -25,9 +24,9 @@
     </script>
     <style>
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #090d16; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        ::-webkit-scrollbar-track { background: #fff5f7; }
+        ::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f472b6; }
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -36,45 +35,45 @@
         input[type="number"] { -moz-appearance: textfield; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500/30">
+<body class="bg-gradient-to-br from-rose-50 via-amber-50/50 to-sky-50 text-slate-700 font-sans min-h-screen flex flex-col antialiased selection:bg-pink-200/70">
 
     <!-- トースト通知 -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-2.5 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2">
-        <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-white border-2 border-pink-200 text-slate-700 px-4 py-2.5 rounded-2xl shadow-xl shadow-pink-200/40 text-sm font-bold flex items-center gap-2.5">
+        <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         <span id="toastMessage">通知メッセージ</span>
     </div>
 
     <!-- 動画書き出し進捗モーダル -->
-    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
+    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white border-2 border-pink-100 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse"></span>
-                    <h3 class="text-base font-bold text-white">動画を書き出し中...</h3>
+                    <span class="w-3.5 h-3.5 rounded-full bg-pink-500 animate-pulse"></span>
+                    <h3 class="text-base font-extrabold text-slate-800">動画をつくっています...</h3>
                 </div>
-                <span id="exportFormatBadge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">MP4</span>
+                <span id="exportFormatBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-pink-100 text-pink-600 border border-pink-200">MP4</span>
             </div>
 
-            <p class="text-xs text-slate-400 leading-relaxed">
-                スライド・BGM・フェードアウトをリアルタイムで合成しています。書き出しが完了するまでこのタブを開いたままお待ちください。
+            <p class="text-xs text-slate-500 leading-relaxed">
+                スライド画像・動画・BGM・フェードアウトを合わせています。終わるまでこの画面を開いたままお待ちくださいね。
             </p>
 
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-2">
+            <div class="bg-rose-50/70 border border-pink-100 rounded-2xl p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between text-xs font-mono">
-                    <span id="exportStatusText" class="text-slate-200 font-semibold">準備中...</span>
-                    <span id="exportPercentText" class="text-indigo-400 font-bold">0%</span>
+                    <span id="exportStatusText" class="text-slate-700 font-bold">準備中...</span>
+                    <span id="exportPercentText" class="text-pink-600 font-extrabold">0%</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="exportProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-rose-500 w-0 transition-all duration-100"></div>
+                <div class="w-full h-3 bg-white border border-pink-100 rounded-full overflow-hidden">
+                    <div id="exportProgressBar" class="h-full bg-gradient-to-r from-pink-400 via-orange-400 to-amber-400 w-0 transition-all duration-100 rounded-full"></div>
                 </div>
-                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
                     <span id="exportTimeText">00:00.00 / 00:30.00</span>
                     <span>1280×720 / 30fps</span>
                 </div>
             </div>
 
             <div class="flex justify-end">
-                <button id="cancelExportBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-semibold transition">
+                <button id="cancelExportBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white text-xs font-bold transition">
                     書き出しをキャンセル
                 </button>
             </div>
@@ -82,96 +81,96 @@
     </div>
 
     <!-- 使い方ガイドモーダル -->
-    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] shadow-2xl flex flex-col overflow-hidden">
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white border-2 border-pink-100 rounded-3xl max-w-3xl w-full max-h-[88vh] shadow-2xl flex flex-col overflow-hidden">
             <!-- モーダルヘッダー -->
-            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-900/95 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 flex items-center justify-center text-base font-bold">?</span>
+            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-pink-100 bg-gradient-to-r from-rose-50 to-amber-50 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-pink-400 to-orange-400 text-white flex items-center justify-center text-base font-extrabold shadow-sm">?</span>
                     <div>
-                        <h3 class="text-base font-bold text-white leading-tight">かんたん使い方ガイド</h3>
-                        <p class="text-xs text-slate-400">スライドとBGMをピッタリ合わせた動画をつくる5ステップ</p>
+                        <h3 class="text-base font-extrabold text-slate-800 leading-tight">かんたん使い方ガイド</h3>
+                        <p class="text-xs text-slate-500">画像・動画とBGMをピッタリ合わせた動画をつくる5ステップ</p>
                     </div>
                 </div>
-                <button id="closeHelpBtn" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="閉じる (Esc)">
+                <button id="closeHelpBtn" type="button" class="p-2 rounded-xl bg-white hover:bg-pink-100 text-slate-500 hover:text-pink-600 border border-pink-100 transition" title="閉じる (Esc)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <!-- モーダル本文（スクロール領域） -->
-            <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <!-- モーダル本文 -->
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed bg-[#fffdfb]">
                 <!-- 準備 -->
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 class="font-bold text-sky-300 text-sm flex items-center gap-1.5">📦 はじめる前のじゅんび</h4>
-                    <p class="text-slate-300"><strong>音楽ファイル（MP3 / WAV）</strong>と、<strong>スライドの画像（PNG / JPG）</strong>を用意しておきます。</p>
-                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs text-slate-300 space-y-1">
-                        <div class="font-semibold text-amber-300">💡 パワーポイントを「画像」にする方法</div>
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <h4 class="font-extrabold text-pink-600 text-sm flex items-center gap-1.5">📦 はじめる前のじゅんび</h4>
+                    <p><strong>音楽ファイル（MP3 / WAV）</strong>と、<strong>スライドの画像（PNG / JPG）</strong>や<strong>動画ファイル（MP4 / WebM / MOV）</strong>を用意しておきます。</p>
+                    <div class="bg-amber-50/80 border border-amber-200/70 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+                        <div class="font-bold text-amber-700">💡 パワーポイントを「画像」にする方法</div>
                         <p>パワーポイントの <strong>「ファイル」→「名前を付けて保存」</strong> で、ファイルの種類を <strong>「PNG」</strong>（またはJPEG）にして保存 → <strong>「すべてのスライド」</strong> を選ぶと1枚ずつ画像になります！</p>
                     </div>
                 </div>
 
                 <!-- 5ステップ -->
-                <div class="space-y-3">
-                    <h4 class="font-bold text-white text-sm">🚀 動画をつくる 5つのステップ</h4>
+                <div class="space-y-2.5">
+                    <h4 class="font-extrabold text-slate-800 text-sm">🚀 動画をつくる 5つのステップ</h4>
 
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                        <div class="font-bold text-indigo-300">ステップ1：音楽と画像をいれる</div>
-                        <p class="text-slate-300">画面上部の<strong>「BGM音声ファイル」</strong>と<strong>「スライド画像」</strong>の枠をクリック（またはドラッグ＆ドロップ）して読み込みます。練習したいときは右上の<strong>「テストBGM生成 (30s)」</strong>を押せばすぐ試せます。</p>
+                    <div class="bg-white border border-pink-100 rounded-2xl p-3.5 space-y-1">
+                        <div class="font-extrabold text-pink-500">ステップ1：音楽と画像・動画をいれる</div>
+                        <p>画面上部の<strong>「BGM音声ファイル」</strong>と<strong>「スライド画像・動画」</strong>の枠をクリック（またはドラッグ＆ドロップ）して読み込みます。動画を入れると自動で元の長さに<strong>「🔒固定」</strong>されます（元音声は初期ミュートで、表の🔊ボタンからONにできます）。練習したいときは右上の<strong>「テストBGM生成」</strong>を押せばすぐ試せます。</p>
                     </div>
 
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                        <div class="font-bold text-rose-300">ステップ2：動画の「終わり方」をきめる</div>
-                        <p class="text-slate-300">曲の途中で終わりたいときは、終わりたい場所で止めて右側の<strong>「現在の再生位置をエンドに設定」</strong>を押します。<strong>「フェードアウト時間」</strong>を決めると、最後に向かって音が小さくなり画面もゆっくり暗くなります。</p>
+                    <div class="bg-white border border-rose-100 rounded-2xl p-3.5 space-y-1">
+                        <div class="font-extrabold text-rose-500">ステップ2：動画の「終わり方」をきめる</div>
+                        <p>曲の途中で終わりたいときは、終わりたい場所で止めて右側の<strong>「現在の再生位置をエンドに設定」</strong>を押します。<strong>「フェードアウト時間」</strong>を決めると、最後に向かって音が小さくなり画面もゆっくり暗くなります。</p>
                     </div>
 
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                        <div class="font-bold text-amber-300">ステップ3：音楽に合わせて「目印（アンカー）」をつける</div>
-                        <p class="text-slate-300">「曲のサビで6枚目を出したい！」という大事な場所だけ、再生しながら<strong>「現在位置にアンカー追加」</strong>を押してスライド番号を指定します。間のスライド時間は自動でちょうどよく計算されます！波形の上の<strong>オレンジ色の線</strong>を左右にドラッグしても動かせます。</p>
+                    <div class="bg-white border border-amber-100 rounded-2xl p-3.5 space-y-1">
+                        <div class="font-extrabold text-amber-600">ステップ3：音楽に合わせて「目印（アンカー）」をつける</div>
+                        <p>「曲のサビで6枚目を出したい！」という大事な場所だけ、再生しながら<strong>「現在位置にアンカー追加」</strong>を押してスライド番号を指定します。間のスライド時間は自動でちょうどよく計算されます！波形の上の<strong>オレンジ色の線</strong>を左右にドラッグしても動かせます。</p>
                     </div>
 
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                        <div class="font-bold text-cyan-300">ステップ4：気になるところを直す（やらなくてもOK）</div>
-                        <p class="text-slate-300">下の一覧表で、特定の1枚だけ秒数を変えると<strong>「🔒固定」</strong>になります（戻すときは「↺ 解除」）。右端の<strong>「↑↓」</strong>や左端の<strong>「⋮⋮」ドラッグ</strong>で順番の入れ替え、<strong>「差替」「画像を追加」</strong>もできます。</p>
+                    <div class="bg-white border border-sky-100 rounded-2xl p-3.5 space-y-1">
+                        <div class="font-extrabold text-sky-600">ステップ4：気になるところを直す（やらなくてもOK）</div>
+                        <p>下の一覧表で、特定の1枚だけ秒数を変えると<strong>「🔒固定」</strong>になります（戻すときは「↺ 解除」）。動画スライドは<strong>「🔇 / 🔊」</strong>ボタンで元の音声のON/OFFを切り替えられます。右端の<strong>「↑↓」</strong>や左端の<strong>「⋮⋮」ドラッグ</strong>で順番入替、<strong>「差替」「画像・動画を追加」</strong>もできます。</p>
                     </div>
 
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                        <div class="font-bold text-emerald-300">ステップ5：できあがりをチェックして、動画を保存する！</div>
-                        <p class="text-slate-300">最初から再生してバッチリだったら、表の右上の<strong>「動画を書き出してダウンロード」</strong>を押します。100%になるまでタブを閉じずに待つと、動画ファイルが自動で保存されます！</p>
+                    <div class="bg-white border border-emerald-100 rounded-2xl p-3.5 space-y-1">
+                        <div class="font-extrabold text-emerald-600">ステップ5：できあがりをチェックして、動画を保存する！</div>
+                        <p>最初から再生してバッチリだったら、表の右上の<strong>「動画を書き出してダウンロード」</strong>を押します。100%になるまでタブを閉じずに待つと、動画ファイルが自動で保存されます！</p>
                     </div>
                 </div>
 
                 <!-- 波形の色ガイド -->
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
-                    <h4 class="font-bold text-white text-sm">🌈 音楽グラフ（波形）の色の意味</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
-                        <div class="flex items-center gap-2"><span class="w-3 h-1 bg-amber-500 rounded shrink-0"></span><span><strong>オレンジ太線</strong>：自分でつけた目印（アンカー）</span></div>
-                        <div class="flex items-center gap-2"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-400 shrink-0"></span><span><strong>みどり点線</strong>：自動計算された切り替わり</span></div>
-                        <div class="flex items-center gap-2"><span class="w-3 h-3 bg-cyan-500/35 border border-cyan-400 rounded-sm shrink-0"></span><span><strong>水色の帯</strong>：表示時間を「🔒固定」したスライド</span></div>
-                        <div class="flex items-center gap-2"><span class="w-3 h-1 bg-rose-500 rounded shrink-0"></span><span><strong>赤い太線（END）</strong>：動画が終わる場所</span></div>
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-extrabold text-slate-800 text-sm">🌈 音楽グラフ（波形）の色の意味</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="flex items-center gap-2"><span class="w-3.5 h-1 bg-amber-500 rounded-full shrink-0"></span><span><strong>オレンジ太線</strong>：自分でつけた目印（アンカー）</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-500 shrink-0"></span><span><strong>みどり点線</strong>：自動計算された切り替わり</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3.5 h-3 bg-sky-200 border border-sky-400 rounded shrink-0"></span><span><strong>水色の帯</strong>：表示時間を「🔒固定」したスライド</span></div>
+                        <div class="flex items-center gap-2"><span class="w-3.5 h-1 bg-rose-500 rounded-full shrink-0"></span><span><strong>赤い太線（END）</strong>：動画が終わる場所</span></div>
                     </div>
                 </div>
 
                 <!-- 困ったときは -->
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2.5 text-xs">
-                    <h4 class="font-bold text-white text-sm">🆘 困ったときは？</h4>
+                <div class="bg-white border border-pink-100 rounded-2xl p-4 space-y-2.5 text-xs">
+                    <h4 class="font-extrabold text-slate-800 text-sm">🆘 困ったときは？</h4>
                     <div>
-                        <div class="font-bold text-slate-100">Q. 間違えて消しちゃった！元に戻せる？</div>
-                        <p class="text-slate-400 mt-0.5">A. 画面上部の<strong>「戻す」</strong>ボタン（または <kbd class="px-1 py-0.5 bg-slate-800 rounded font-mono text-slate-200">Ctrl+Z</kbd>）で1つ前に戻せます。</p>
+                        <div class="font-bold text-slate-800">Q. 間違えて消しちゃった！元に戻せる？</div>
+                        <p class="text-slate-500 mt-0.5">A. 画面上部の<strong>「戻す」</strong>ボタン（または <kbd class="px-1.5 py-0.5 bg-pink-50 border border-pink-200 rounded font-mono text-pink-700">Ctrl+Z</kbd>）で1つ前に戻せます。</p>
                     </div>
                     <div>
-                        <div class="font-bold text-slate-100">Q. 赤い警告（「超過」など）が出てきた！</div>
-                        <p class="text-slate-400 mt-0.5">A. 「🔒固定」の秒数が長すぎて次の目印までに収まらないときに出ます。秒数を短くするか<strong>「↺ 解除」</strong>を押して自動計算に戻してください。</p>
+                        <div class="font-bold text-slate-800">Q. 赤い警告（「超過」など）が出てきた！</div>
+                        <p class="text-slate-500 mt-0.5">A. 「🔒固定」の秒数が長すぎて次の目印までに収まらないときに出ます。秒数を短くするか<strong>「↺ 解除」</strong>を押して自動計算に戻してください。</p>
                     </div>
                     <div>
-                        <div class="font-bold text-slate-100">Q. うっかり画面を閉じちゃった！</div>
-                        <p class="text-slate-400 mt-0.5">A. 設定した目印や時間は自動で保存されています。もう一度開いて<strong>音楽と画像だけ入れ直せば</strong>続きから作業できます。</p>
+                        <div class="font-bold text-slate-800">Q. うっかり画面を閉じちゃった！</div>
+                        <p class="text-slate-500 mt-0.5">A. 設定した目印や時間は自動で保存されています。もう一度開いて<strong>音楽と画像・動画だけ入れ直せば</strong>続きから作業できます。</p>
                     </div>
                 </div>
             </div>
 
             <!-- モーダルフッター -->
-            <div class="px-5 py-3 border-t border-slate-800 bg-slate-900/95 flex justify-end shrink-0">
-                <button id="closeHelpBottomBtn" type="button" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            <div class="px-5 py-3.5 border-t border-pink-100 bg-rose-50/40 flex justify-end shrink-0">
+                <button id="closeHelpBottomBtn" type="button" class="px-6 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white text-xs font-extrabold shadow-sm transition">
                     わかった！（とじる）
                 </button>
             </div>
@@ -179,54 +178,53 @@
     </div>
 
     <!-- ヘッダー -->
-    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pink-100/90 px-4 py-3 shadow-sm shadow-pink-100/30">
         <div class="max-w-[1500px] mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-orange-400 flex items-center justify-center shadow-md shadow-pink-300/40 shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Slide & BGM Sync Studio</h1>
-                    <p class="text-xs text-slate-400">アンカー同期 × 個別時間固定 × エンド＆フェードアウト対応エディタ</p>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-800 leading-tight">Slide & BGM Sync Studio</h1>
+                    <p class="text-xs text-slate-500">画像・動画とBGMをピッタリ合わせるかんたん動画スタジオ</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <!-- Undo / Redo ボタン -->
-                <div class="flex items-center bg-slate-800/80 border border-slate-700/80 rounded-lg p-0.5">
-                    <button id="undoBtn" type="button" disabled class="px-2 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-30 transition text-xs font-medium flex items-center gap-1" title="元に戻す (Ctrl+Z)">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/></svg>
+                <div class="flex items-center bg-rose-50/80 border border-pink-200/70 rounded-xl p-0.5">
+                    <button id="undoBtn" type="button" disabled class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-pink-600 hover:bg-white disabled:opacity-35 transition text-xs font-bold flex items-center gap-1" title="元に戻す (Ctrl+Z)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/></svg>
                         <span class="hidden sm:inline">戻す</span>
                     </button>
-                    <button id="redoBtn" type="button" disabled class="px-2 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-30 transition text-xs font-medium flex items-center gap-1" title="やり直す (Ctrl+Y)">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-4-4m4 4l-4 4"/></svg>
+                    <button id="redoBtn" type="button" disabled class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-pink-600 hover:bg-white disabled:opacity-35 transition text-xs font-bold flex items-center gap-1" title="やり直す (Ctrl+Y)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-4-4m4 4l-4 4"/></svg>
                         <span class="hidden sm:inline">進む</span>
                     </button>
                 </div>
 
                 <!-- テストBGM生成ボタン -->
-                <button id="generateTestBgmBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="generateTestBgmBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                     </svg>
                     テストBGM生成 (30s)
                 </button>
 
                 <!-- 使い方ガイドボタン -->
-                <button id="openHelpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold transition flex items-center gap-1.5" title="かんたん使い方ガイドを開く">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="openHelpBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition flex items-center gap-1.5" title="かんたん使い方ガイドを開く">
+                    <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     使い方ガイド
                 </button>
 
                 <!-- ショートカット案内 -->
-                <div class="hidden lg:flex items-center gap-3 text-xs text-slate-400 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
-                    <span><kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-600 rounded text-[11px] font-mono text-slate-200">Space</kbd> 再生/停止</span>
-                    <span><kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-600 rounded text-[11px] font-mono text-slate-200">A</kbd> アンカー追加</span>
-                    <span><kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-600 rounded text-[11px] font-mono text-slate-200">Ctrl+Z</kbd> 戻す</span>
+                <div class="hidden xl:flex items-center gap-3 text-xs text-slate-500 bg-white border border-pink-100 px-3 py-1.5 rounded-xl">
+                    <span><kbd class="px-1.5 py-0.5 bg-rose-50 border border-pink-200 rounded-md text-[11px] font-mono text-pink-700">Space</kbd> 再生/停止</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-amber-50 border border-amber-200 rounded-md text-[11px] font-mono text-amber-700">A</kbd> 目印追加</span>
                 </div>
             </div>
         </div>
@@ -236,32 +234,32 @@
     <main class="max-w-[1500px] w-full mx-auto px-4 py-5 flex flex-col gap-5 flex-1">
 
         <!-- 1. ファイル読み込みバー -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
             <!-- BGMドロップゾーン -->
-            <div id="audioDropZone" class="lg:col-span-5 bg-slate-900 border border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+            <div id="audioDropZone" class="lg:col-span-5 bg-white/95 border-2 border-dashed border-pink-200 hover:border-pink-400 hover:bg-pink-50/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition shadow-sm shadow-pink-100/30">
                 <input type="file" id="audioFileInput" accept="audio/*" hidden>
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div class="w-11 h-11 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
                         </svg>
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="text-sm font-semibold text-slate-200">BGM音声ファイル</span>
-                            <span id="audioStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">未読込</span>
+                            <span class="text-sm font-extrabold text-slate-800">BGM音声ファイル</span>
+                            <span id="audioStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">未読込</span>
                         </div>
-                        <p id="audioFileName" class="text-xs text-slate-400 truncate mt-0.5">クリックまたはドラッグ＆ドロップ (MP3, WAV, OGG)</p>
+                        <p id="audioFileName" class="text-xs text-slate-500 truncate mt-0.5">クリックまたはドラッグ＆ドロップ (MP3, WAV, OGG)</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 画像ドロップゾーン -->
-            <div id="imageDropZone" class="lg:col-span-5 bg-slate-900 border border-dashed border-slate-700 hover:border-emerald-500 rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
-                <input type="file" id="imageFileInput" accept="image/*" multiple hidden>
+            <!-- 画像・動画ドロップゾーン -->
+            <div id="imageDropZone" class="lg:col-span-5 bg-white/95 border-2 border-dashed border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition shadow-sm shadow-emerald-100/30">
+                <input type="file" id="imageFileInput" accept="image/*,video/*" multiple hidden>
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                             <circle cx="8.5" cy="8.5" r="1.5"></circle>
                             <polyline points="21 15 16 10 5 21"></polyline>
@@ -269,35 +267,36 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="text-sm font-semibold text-slate-200">スライド画像（複数可）</span>
-                            <span id="imageCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">0枚</span>
+                            <span class="text-sm font-extrabold text-slate-800">スライド画像・動画（複数可）</span>
+                            <span id="imageCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">0件</span>
                         </div>
-                        <p class="text-xs text-slate-400 truncate mt-0.5">ドロップで読込・追加対応 (PNG, JPG, WebP)</p>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">画像 (PNG, JPG) や 動画 (MP4, WebM, MOV) に対応</p>
                     </div>
                 </div>
-                <button id="clearImagesBtn" type="button" class="hidden px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium shrink-0">クリア</button>
+                <button id="clearImagesBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xs font-bold shrink-0 transition">クリア</button>
             </div>
 
             <!-- 総スライド枚数 -->
-            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-2">
+            <div class="lg:col-span-2 bg-white/95 border border-pink-100 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm shadow-pink-100/30">
                 <div>
-                    <label for="totalSlidesInput" class="text-xs font-semibold text-slate-300 block">総スライド枚数</label>
-                    <span class="text-[11px] text-slate-500">手動変更可</span>
+                    <label for="totalSlidesInput" class="text-xs font-extrabold text-slate-700 block">総スライド数</label>
+                    <span class="text-[11px] text-slate-400">手動変更もOK</span>
                 </div>
-                <input type="number" id="totalSlidesInput" min="2" max="300" value="10" class="w-16 bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none rounded-lg py-1.5 text-center font-mono text-base font-bold text-white">
+                <input type="number" id="totalSlidesInput" min="2" max="300" value="10" class="w-16 bg-rose-50/70 border border-pink-200 focus:border-pink-400 focus:bg-white focus:outline-none rounded-xl py-1.5 text-center font-mono text-base font-extrabold text-slate-800">
             </div>
         </section>
 
-        <!-- 2. メインワークスペース（左：プレビュー＆波形、右：エンド設定＆アンカー管理） -->
+        <!-- 2. メインワークスペース -->
         <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             <!-- 左カラム (7/12) -->
-            <div class="xl:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
+            <div class="xl:col-span-7 bg-white/95 border border-pink-100 rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-sm shadow-pink-100/40">
                 <!-- 16:9 プレビューエリア -->
-                <div class="relative w-full aspect-video bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                <div class="relative w-full aspect-video bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl overflow-hidden border-2 border-pink-100 flex items-center justify-center shadow-inner">
                     <img id="previewImage" src="" alt="スライドプレビュー" class="w-full h-full object-contain hidden">
+                    <video id="previewVideo" playsinline class="w-full h-full object-contain hidden"></video>
                     <div id="previewPlaceholder" class="text-center p-6 select-none">
-                        <div id="placeholderNum" class="text-5xl sm:text-6xl font-extrabold text-slate-200 tracking-tight">Slide 1</div>
-                        <div id="placeholderFile" class="font-mono text-sm text-slate-400 mt-2">slide_01.png</div>
+                        <div id="placeholderNum" class="text-5xl sm:text-6xl font-extrabold text-white tracking-tight drop-shadow">Slide 1</div>
+                        <div id="placeholderFile" class="font-mono text-sm text-pink-200 mt-2">slide_01.png</div>
                     </div>
 
                     <!-- 画面暗転（フェードアウト）用オーバーレイ -->
@@ -305,40 +304,40 @@
 
                     <!-- 上部オーバーレイHUD -->
                     <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                        <div class="bg-slate-950/80 backdrop-blur-md border border-slate-700/70 px-3 py-1.5 rounded-lg flex items-center gap-2">
-                            <span id="hudSlideNum" class="text-sm font-bold text-white font-mono">Slide 1 / 10</span>
-                            <span id="hudModeBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">アンカー</span>
-                            <span id="hudFixedBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔒 時間固定</span>
-                            <span id="hudFadeBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/25 text-rose-300 border border-rose-500/50 animate-pulse">FADE OUT</span>
+                        <div class="bg-white/90 backdrop-blur-md border border-pink-100 px-3 py-1.5 rounded-xl flex flex-wrap items-center gap-1.5 shadow-sm">
+                            <span id="hudSlideNum" class="text-xs sm:text-sm font-extrabold text-slate-800 font-mono">Slide 1 / 10</span>
+                            <span id="hudMediaBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 border border-violet-200">🎬 動画</span>
+                            <span id="hudModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">目印</span>
+                            <span id="hudFixedBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">🔒 時間固定</span>
+                            <span id="hudFadeBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-600 border border-rose-200 animate-pulse">FADE OUT</span>
                         </div>
-                        <div id="hudFileName" class="bg-slate-950/80 backdrop-blur-md border border-slate-700/70 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 truncate max-w-[40%]">slide_01.png</div>
+                        <div id="hudFileName" class="bg-white/90 backdrop-blur-md border border-pink-100 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-600 truncate max-w-[38%] shadow-sm">slide_01.png</div>
                     </div>
 
                     <!-- 下部ライブプログレスバー -->
-                    <div class="absolute bottom-0 left-0 right-0 bg-slate-950/85 backdrop-blur-sm px-3.5 py-2 pointer-events-none">
-                        <div class="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-1">
+                    <div class="absolute bottom-0 left-0 right-0 bg-slate-900/75 backdrop-blur-sm px-4 py-2 pointer-events-none">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-rose-100 mb-1">
                             <span id="hudSlideRange">00:00.00 〜 00:03.00 (3.00s)</span>
                             <span id="hudRemaining">残り 3.00s</span>
                         </div>
-                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="slideProgressFill" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 w-0"></div>
+                        <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                            <div id="slideProgressFill" class="h-full bg-gradient-to-r from-pink-400 via-orange-400 to-amber-300 w-0 rounded-full"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 波形タイムライン -->
                 <div class="flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                        <span>波形タイムライン（クリックでシーク／アンカー線をドラッグで移動）</span>
-                        <div class="flex flex-wrap items-center gap-3 text-[11px]">
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-500 inline-block"></span>アンカー</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-cyan-500/35 border border-cyan-400/70 rounded-sm inline-block"></span>時間固定</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t border-dashed border-emerald-400 inline-block"></span>自動計算</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span>END</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-gradient-to-r from-rose-500/10 to-rose-500/50 rounded-sm inline-block"></span>フェード区間</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <span class="font-bold text-slate-600">音楽グラフ（クリックで移動／オレンジ線をドラッグで調整）</span>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-500 rounded-full inline-block"></span>目印</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-sky-200 border border-sky-400 rounded-sm inline-block"></span>時間固定</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-500 inline-block"></span>自動計算</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 rounded-full inline-block"></span>END</span>
                         </div>
                     </div>
-                    <div id="canvasWrap" class="relative w-full h-36 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden cursor-pointer touch-none">
+                    <div id="canvasWrap" class="relative w-full h-36 bg-white border-2 border-pink-100 rounded-2xl overflow-hidden cursor-pointer touch-none shadow-inner">
                         <canvas id="waveformCanvas" class="block w-full h-full"></canvas>
                     </div>
                 </div>
@@ -346,42 +345,42 @@
                 <!-- 再生コントロールバー -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="playPauseBtn" type="button" disabled class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                        <button id="playPauseBtn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 disabled:opacity-40 text-white text-xs font-extrabold shadow-md shadow-pink-200 flex items-center gap-1.5 transition">
                             <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                             <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                             <span id="playPauseLabel">再生</span>
                         </button>
-                        <button id="rewindBtn" type="button" disabled class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 transition" title="頭出し (00:00)">
+                        <button id="rewindBtn" type="button" disabled class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-pink-200 disabled:opacity-40 text-pink-600 transition" title="最初にもどる (00:00)">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                         </button>
-                        <button id="addAnchorNowBtn" type="button" disabled class="px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 disabled:opacity-40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                            現在位置にアンカー追加
+                        <button id="addAnchorNowBtn" type="button" disabled class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 disabled:opacity-40 text-amber-800 text-xs font-extrabold flex items-center gap-1.5 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            現在位置に目印を追加
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
                         <!-- 時刻表示 -->
-                        <div class="font-mono text-xs sm:text-sm bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg">
-                            <span id="currentTimeText" class="text-white font-bold">00:00.00</span>
-                            <span class="text-slate-500 mx-1">/</span>
-                            <span id="endTimeSummaryText" class="text-rose-400 font-semibold" title="エンド時刻">00:30.00</span>
-                            <span id="totalDurationText" class="text-slate-500 text-[11px] ml-1">(曲 00:30.00)</span>
+                        <div class="font-mono text-xs sm:text-sm bg-rose-50/70 border border-pink-200/80 px-3 py-1.5 rounded-xl">
+                            <span id="currentTimeText" class="text-slate-800 font-extrabold">00:00.00</span>
+                            <span class="text-slate-400 mx-1">/</span>
+                            <span id="endTimeSummaryText" class="text-rose-500 font-bold" title="エンド時刻">00:30.00</span>
+                            <span id="totalDurationText" class="text-slate-400 text-[11px] ml-1">(曲 00:30.00)</span>
                         </div>
 
                         <!-- 再生速度 -->
-                        <div id="rateBtnGroup" class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px] font-mono">
-                            <button type="button" data-rate="0.5" class="rate-btn px-2 py-1 rounded text-slate-400 hover:text-white transition">0.5x</button>
-                            <button type="button" data-rate="1" class="rate-btn px-2 py-1 rounded bg-indigo-600 text-white font-bold transition">1.0x</button>
-                            <button type="button" data-rate="1.5" class="rate-btn px-2 py-1 rounded text-slate-400 hover:text-white transition">1.5x</button>
+                        <div id="rateBtnGroup" class="flex items-center bg-rose-50/80 border border-pink-200/70 rounded-xl p-0.5 text-[11px] font-mono">
+                            <button type="button" data-rate="0.5" class="rate-btn px-2 py-1 rounded-lg text-slate-500 hover:text-pink-600 transition">0.5x</button>
+                            <button type="button" data-rate="1" class="rate-btn px-2 py-1 rounded-lg bg-pink-500 text-white font-bold shadow-sm transition">1.0x</button>
+                            <button type="button" data-rate="1.5" class="rate-btn px-2 py-1 rounded-lg text-slate-500 hover:text-pink-600 transition">1.5x</button>
                         </div>
 
                         <!-- 音量 -->
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <div class="flex items-center gap-1.5 bg-rose-50/60 border border-pink-100 px-2.5 py-1.5 rounded-xl">
+                            <svg class="w-4 h-4 text-pink-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path>
                             </svg>
-                            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" class="w-20 accent-indigo-500 cursor-pointer">
+                            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" class="w-16 accent-pink-500 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -391,75 +390,75 @@
             <div class="xl:col-span-5 flex flex-col gap-4">
 
                 <!-- エンド＆フェードアウト設定パネル -->
-                <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 flex flex-col gap-3.5">
+                <div class="bg-white/95 border border-rose-200/80 rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm shadow-rose-100/40">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500/50"></span>
-                            <h2 class="text-sm font-bold text-white">エンド＆フェードアウト設定</h2>
+                            <span class="w-3 h-3 rounded-full bg-rose-400 shadow-sm"></span>
+                            <h2 class="text-sm font-extrabold text-slate-800">エンド＆フェードアウト設定</h2>
                         </div>
-                        <span class="text-[11px] font-mono text-rose-300 bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 rounded-md">終了ポイント</span>
+                        <span class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">終了ポイント</span>
                     </div>
 
                     <!-- エンド時刻入力＆微調整 -->
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+                    <div class="bg-rose-50/50 border border-rose-100 rounded-2xl p-3 flex flex-col gap-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label for="endTimeInput" class="text-xs font-semibold text-slate-300">終了時刻 (MM:SS.ss または 秒)</label>
+                            <label for="endTimeInput" class="text-xs font-bold text-slate-600">終了時刻 (MM:SS.ss または 秒)</label>
                             <div class="flex items-center gap-1.5">
-                                <button id="endMinusBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">-0.5s</button>
-                                <input type="text" id="endTimeInput" value="00:30.00" class="w-24 bg-slate-900 border border-rose-500/50 focus:border-rose-400 focus:outline-none rounded-md py-1 px-2 text-center font-mono text-sm font-bold text-rose-300">
-                                <button id="endPlusBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">+0.5s</button>
+                                <button id="endMinusBtn" type="button" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-slate-600 font-mono text-xs font-bold transition">-0.5s</button>
+                                <input type="text" id="endTimeInput" value="00:30.00" class="w-24 bg-white border-2 border-rose-200 focus:border-rose-400 focus:outline-none rounded-lg py-1 px-2 text-center font-mono text-sm font-extrabold text-rose-600">
+                                <button id="endPlusBtn" type="button" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-slate-600 font-mono text-xs font-bold transition">+0.5s</button>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button id="setCurrentAsEndBtn" type="button" disabled class="flex-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 disabled:opacity-40 text-rose-300 text-xs font-semibold transition">
+                            <button id="setCurrentAsEndBtn" type="button" disabled class="flex-1 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-200 disabled:opacity-40 text-rose-700 text-xs font-bold transition">
                                 現在の再生位置をエンドに設定
                             </button>
-                            <button id="resetEndToFullBtn" type="button" disabled class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 text-xs font-medium transition">
+                            <button id="resetEndToFullBtn" type="button" disabled class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 disabled:opacity-40 text-slate-600 text-xs font-bold transition">
                                 曲の最後に戻す
                             </button>
                         </div>
                     </div>
 
                     <!-- フェードアウト時間＆チェックボックス -->
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-3">
+                    <div class="bg-rose-50/50 border border-rose-100 rounded-2xl p-3 flex flex-col gap-3">
                         <div class="flex items-center justify-between gap-3">
-                            <label for="fadeDurationInput" class="text-xs font-semibold text-slate-300 shrink-0">フェードアウト時間</label>
+                            <label for="fadeDurationInput" class="text-xs font-bold text-slate-600 shrink-0">フェードアウト時間</label>
                             <div class="flex items-center gap-2 flex-1 max-w-[240px]">
                                 <input type="range" id="fadeDurationSlider" min="0" max="10" step="0.1" value="3.0" class="flex-1 accent-rose-500 cursor-pointer">
                                 <div class="flex items-center gap-1">
-                                    <input type="number" id="fadeDurationInput" min="0" max="10" step="0.1" value="3.0" class="w-14 bg-slate-900 border border-slate-700 focus:border-rose-400 focus:outline-none rounded-md py-1 text-center font-mono text-xs font-bold text-white">
-                                    <span class="text-xs text-slate-400 font-mono">秒</span>
+                                    <input type="number" id="fadeDurationInput" min="0" max="10" step="0.1" value="3.0" class="w-14 bg-white border border-rose-200 focus:border-rose-400 focus:outline-none rounded-lg py-1 text-center font-mono text-xs font-extrabold text-slate-700">
+                                    <span class="text-xs text-slate-500 font-bold">秒</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 border-t border-slate-800/80">
-                            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-rose-100">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none">
                                 <input type="checkbox" id="fadeAudioCheck" checked class="w-4 h-4 rounded accent-rose-500 cursor-pointer">
                                 BGMをフェードアウト
                             </label>
-                            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none">
                                 <input type="checkbox" id="fadeVideoCheck" checked class="w-4 h-4 rounded accent-rose-500 cursor-pointer">
-                                画面も黒へフェードアウト（暗転）
+                                画面も黒へ暗転
                             </label>
                         </div>
                     </div>
                 </div>
 
                 <!-- アンカーポイント設定パネル -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+                <div class="bg-white/95 border border-amber-200/80 rounded-3xl p-4 sm:p-5 flex flex-col gap-3 shadow-sm shadow-amber-100/40">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                            <h2 class="text-sm font-bold text-white">アンカーポイント設定</h2>
+                            <span class="w-3 h-3 rounded-full bg-amber-400 shadow-sm"></span>
+                            <h2 class="text-sm font-extrabold text-slate-800">目印（アンカー）設定</h2>
                         </div>
-                        <button id="addManualAnchorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                        <button id="addManualAnchorBtn" type="button" class="px-3 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition">
                             + 手動追加
                         </button>
                     </div>
 
                     <!-- 警告バナー -->
-                    <div id="warningBanner" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 rounded-xl px-3 py-2 text-xs flex items-start gap-2">
-                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div id="warningBanner" class="hidden bg-rose-50 border border-rose-300 text-rose-700 rounded-2xl px-3.5 py-2.5 text-xs font-medium flex items-start gap-2">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
                         </svg>
                         <div id="warningText" class="leading-relaxed"></div>
@@ -475,48 +474,48 @@
         </section>
 
         <!-- 3. 計算結果テーブル＆エクスポート -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
+        <section class="bg-white/95 border border-pink-100 rounded-3xl p-4 sm:p-5 flex flex-col gap-4 shadow-sm shadow-pink-100/40">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-white">スライド一覧（タイムライン計算結果）</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">各スライドの開始時刻・📌ボタンから直接アンカー設定、秒数変更で「🔒 時間固定」、ドラッグで順番入替が可能です</p>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-800">スライド一覧（タイムライン計算結果）</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">📌ボタンで目印設定、秒数変更で「🔒固定」、動画スライドは🔊ボタンで元音声をON/OFFできます</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <input type="file" id="addSlideImageInput" accept="image/*" multiple hidden>
-                    <input type="file" id="replaceSlideImageInput" accept="image/*" hidden>
+                    <input type="file" id="addSlideImageInput" accept="image/*,video/*" multiple hidden>
+                    <input type="file" id="replaceSlideImageInput" accept="image/*,video/*" hidden>
 
-                    <button id="addSlideImageBtn" type="button" class="px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <button id="addSlideImageBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-1.5 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
                         </svg>
-                        画像を追加
+                        画像・動画を追加
                     </button>
-                    <button id="addEmptySlideBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <button id="addEmptySlideBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
                         <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
                         </svg>
                         空スライド追加
                     </button>
-                    <button id="clearAllFixedBtn" type="button" disabled class="px-3 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 disabled:opacity-40 border border-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button id="clearAllFixedBtn" type="button" disabled class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 disabled:opacity-40 border border-sky-200 text-sky-700 text-xs font-bold flex items-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
-                        すべての時間固定を解除
+                        時間固定を全解除
                     </button>
-                    <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
-                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
-                        CSVダウンロード
+                        CSV
                     </button>
-                    <button id="copyMoviePyBtn" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button id="copyMoviePyBtn" type="button" class="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                         </svg>
-                        Python (MoviePy v2) コードをコピー
+                        Pythonコピー
                     </button>
-                    <button id="exportVideoBtn" type="button" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-rose-500/20 flex items-center gap-1.5 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <button id="exportVideoBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-400 to-orange-400 hover:from-pink-600 hover:via-rose-500 hover:to-orange-500 text-white text-xs font-extrabold shadow-md shadow-pink-200 flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                         </svg>
                         動画を書き出してダウンロード
@@ -525,17 +524,17 @@
             </div>
 
             <!-- 時間固定に関する警告バナー -->
-            <div id="tableWarningBanner" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2.5">
-                <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div id="tableWarningBanner" class="hidden bg-rose-50 border border-rose-300 text-rose-700 rounded-2xl px-3.5 py-2.5 text-xs font-medium flex items-start gap-2.5">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
                 </svg>
                 <div id="tableWarningText" class="leading-relaxed"></div>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <div class="overflow-x-auto rounded-2xl border border-pink-100">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                        <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 font-semibold">
+                        <tr class="bg-rose-50/70 text-slate-600 border-b border-pink-100 font-bold">
                             <th class="py-2.5 px-2 w-8 text-center" title="ドラッグして並び替え">順</th>
                             <th class="py-2.5 px-3">スライド</th>
                             <th class="py-2.5 px-3">ファイル名</th>
@@ -546,7 +545,7 @@
                             <th class="py-2.5 px-3 text-right">操作</th>
                         </tr>
                     </thead>
-                    <tbody id="scheduleTableBody" class="divide-y divide-slate-800/70 font-mono">
+                    <tbody id="scheduleTableBody" class="divide-y divide-pink-100/70 font-mono bg-white">
                         <!-- JSで動的描画 -->
                     </tbody>
                 </table>
@@ -561,7 +560,7 @@
     <script>
         /**
          * Slide & BGM Sync Studio
-         * - Single Source of Truth (state.slides)
+         * - Image & Video Slide Support (Auto-fix duration for video + Per-slide mute toggle)
          * - Offscreen Canvas Caching for 60fps Playhead Rendering
          * - Dirty-Checked DOM Updates & Binary Search for Active Slide
          * - Direct Anchor Editing (Table & Waveform Drag)
@@ -570,7 +569,7 @@
         (() => {
             'use strict';
 
-            const STORAGE_KEY = 'slide_bgm_sync_studio_v2';
+            const STORAGE_KEY = 'slide_bgm_sync_studio_v3';
             const MAX_SLIDES = 300;
             const MIN_SLIDES = 2;
             const MAX_HISTORY = 40;
@@ -579,11 +578,23 @@
             // 1. アプリケーション状態 (Single Source of Truth)
             // ==========================================
             let uidCounter = 1;
-            const createSlideObj = (name, url = null, fixedDuration = null) => ({
+            const createSlideObj = (
+                name,
+                url = null,
+                fixedDuration = null,
+                mediaType = 'image',
+                mediaDuration = null,
+                muted = true,
+                thumbUrl = null
+            ) => ({
                 id: uidCounter++,
                 name,
                 url,
-                fixedDuration
+                fixedDuration,
+                mediaType,      // 'image' | 'video'
+                mediaDuration,  // 動画の本来の長さ（秒）
+                muted,          // 動画スライドの元音声ミュート（デフォルト: true）
+                thumbUrl        // 動画用サムネイルDataURL
             });
 
             const state = {
@@ -617,6 +628,7 @@
                 cancelExportFn: null,
 
                 lastRenderedSlideNum: -1,
+                lastRenderedVideoUrl: null,
                 lastActiveRowEl: null,
                 lastFadeState: false,
 
@@ -662,11 +674,13 @@
                 totalSlidesInput: $('totalSlidesInput'),
 
                 previewImage: $('previewImage'),
+                previewVideo: $('previewVideo'),
                 previewPlaceholder: $('previewPlaceholder'),
                 placeholderNum: $('placeholderNum'),
                 placeholderFile: $('placeholderFile'),
                 fadeBlackOverlay: $('fadeBlackOverlay'),
                 hudSlideNum: $('hudSlideNum'),
+                hudMediaBadge: $('hudMediaBadge'),
                 hudModeBadge: $('hudModeBadge'),
                 hudFixedBadge: $('hudFixedBadge'),
                 hudFadeBadge: $('hudFadeBadge'),
@@ -734,7 +748,7 @@
             let toastTimer = null;
             function showToast(msg, isError = false) {
                 el.toastMessage.textContent = msg;
-                el.toastIcon.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+                el.toastIcon.className = `w-2.5 h-2.5 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
                 el.toast.classList.remove('translate-y-16', 'opacity-0', 'pointer-events-none');
                 clearTimeout(toastTimer);
                 toastTimer = setTimeout(() => {
@@ -801,6 +815,72 @@
                 }
             }
 
+            /** 動画ファイルから長さ(秒)とサムネイルDataURLを非同期取得 */
+            function probeVideoFile(file) {
+                return new Promise((resolve) => {
+                    const url = URL.createObjectURL(file);
+                    const vid = document.createElement('video');
+                    vid.preload = 'metadata';
+                    vid.muted = true;
+                    vid.playsInline = true;
+                    vid.src = url;
+
+                    let done = false;
+                    const finish = (dur, thumb) => {
+                        if (done) return;
+                        done = true;
+                        vid.src = '';
+                        resolve({ url, duration: dur, thumbUrl: thumb });
+                    };
+
+                    const timer = setTimeout(() => finish(5.0, null), 4000);
+
+                    vid.onloadedmetadata = () => {
+                        const dur = Number.isFinite(vid.duration) && vid.duration > 0.1
+                            ? Number(vid.duration.toFixed(2))
+                            : 5.0;
+                        // サムネイル用に先頭付近へシーク
+                        try {
+                            vid.currentTime = Math.min(0.2, dur / 4);
+                        } catch {
+                            clearTimeout(timer);
+                            finish(dur, null);
+                        }
+                    };
+
+                    vid.onseeked = () => {
+                        clearTimeout(timer);
+                        const dur = Number.isFinite(vid.duration) && vid.duration > 0.1
+                            ? Number(vid.duration.toFixed(2))
+                            : 5.0;
+                        let thumb = null;
+                        try {
+                            const c = document.createElement('canvas');
+                            c.width = 160;
+                            c.height = 90;
+                            const ctx = c.getContext('2d');
+                            ctx.fillStyle = '#1e293b';
+                            ctx.fillRect(0, 0, 160, 90);
+                            if (vid.videoWidth > 0 && vid.videoHeight > 0) {
+                                const scale = Math.min(160 / vid.videoWidth, 90 / vid.videoHeight);
+                                const dw = vid.videoWidth * scale;
+                                const dh = vid.videoHeight * scale;
+                                ctx.drawImage(vid, (160 - dw) / 2, (90 - dh) / 2, dw, dh);
+                                thumb = c.toDataURL('image/jpeg', 0.7);
+                            }
+                        } catch {
+                            thumb = null;
+                        }
+                        finish(dur, thumb);
+                    };
+
+                    vid.onerror = () => {
+                        clearTimeout(timer);
+                        finish(5.0, null);
+                    };
+                });
+            }
+
             // ==========================================
             // 4. Undo / Redo & LocalStorage 自動保存
             // ==========================================
@@ -864,7 +944,12 @@
                 saveStorageTimer = setTimeout(() => {
                     try {
                         const payload = {
-                            slidesMeta: state.slides.map(s => ({ name: s.name, fixedDuration: s.fixedDuration })),
+                            slidesMeta: state.slides.map(s => ({
+                                name: s.name,
+                                fixedDuration: s.fixedDuration,
+                                mediaType: s.mediaType,
+                                muted: s.muted
+                            })),
                             anchors: state.anchors,
                             nextAnchorId: state.nextAnchorId,
                             endTime: state.endTime,
@@ -890,7 +975,11 @@
                         createSlideObj(
                             typeof m.name === 'string' && m.name ? m.name : defaultSlideName(i + 1),
                             null,
-                            typeof m.fixedDuration === 'number' && m.fixedDuration > 0 ? m.fixedDuration : null
+                            typeof m.fixedDuration === 'number' && m.fixedDuration > 0 ? m.fixedDuration : null,
+                            m.mediaType === 'video' ? 'video' : 'image',
+                            null,
+                            typeof m.muted === 'boolean' ? m.muted : true,
+                            null
                         )
                     );
                     if (Array.isArray(data.anchors) && data.anchors.length > 0) {
@@ -932,12 +1021,13 @@
 
             function syncControlInputsFromState() {
                 el.totalSlidesInput.value = state.slides.length;
-                const imgCount = state.slides.filter(s => Boolean(s.url)).length;
-                el.imageCountBadge.textContent = `${imgCount}枚`;
-                el.imageCountBadge.className = imgCount > 0
-                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300'
-                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
-                el.clearImagesBtn.classList.toggle('hidden', imgCount === 0);
+                const loadedCount = state.slides.filter(s => Boolean(s.url)).length;
+                const videoCount = state.slides.filter(s => Boolean(s.url) && s.mediaType === 'video').length;
+                el.imageCountBadge.textContent = videoCount > 0 ? `${loadedCount}件 (動画${videoCount})` : `${loadedCount}件`;
+                el.imageCountBadge.className = loadedCount > 0
+                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700'
+                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500';
+                el.clearImagesBtn.classList.toggle('hidden', loadedCount === 0);
 
                 el.endTimeInput.value = formatTime(state.endTime);
                 el.endTimeSummaryText.textContent = formatTime(state.endTime);
@@ -960,7 +1050,6 @@
                 ensureRootAnchor();
                 const totalSlides = state.slides.length;
 
-                // アンカーの整合性チェック
                 const warnings = [];
                 const sortedAnchors = [...state.anchors].sort((a, b) => a.slide - b.slide || a.time - b.time);
 
@@ -973,7 +1062,7 @@
                         continue;
                     }
                     if (seenSlides.has(a.slide)) {
-                        warnings.push(`Slide #${a.slide} に複数のアンカーが重複しています。`);
+                        warnings.push(`Slide #${a.slide} に複数の目印が重複しています。`);
                         continue;
                     }
                     if (a.slide > 1 && a.time >= state.endTime) {
@@ -981,7 +1070,7 @@
                         continue;
                     }
                     if (validAnchors.length > 0 && a.time <= validAnchors[validAnchors.length - 1].time && a.slide > 1) {
-                        warnings.push(`Slide #${a.slide} (${formatTime(a.time)}) が前のアンカーより前か同じ時刻です。`);
+                        warnings.push(`Slide #${a.slide} (${formatTime(a.time)}) が前の目印より前か同じ時刻です。`);
                         continue;
                     }
                     seenSlides.add(a.slide);
@@ -995,7 +1084,6 @@
                     el.warningBanner.classList.add('hidden');
                 }
 
-                // 区間ごとにスケジュール計算
                 const segments = [...validAnchors, { id: -1, slide: totalSlides + 1, time: state.endTime }];
                 const schedule = new Array(totalSlides);
                 const tableWarnings = [];
@@ -1004,7 +1092,7 @@
                     const segStart = segments[segIdx];
                     const segEnd = segments[segIdx + 1];
                     const startSlideIdx = segStart.slide - 1;
-                    const endSlideIdx = segEnd.slide - 1; // exclusive
+                    const endSlideIdx = segEnd.slide - 1;
                     const count = endSlideIdx - startSlideIdx;
                     if (count <= 0) continue;
 
@@ -1072,11 +1160,9 @@
                     el.tableWarningBanner.classList.add('hidden');
                 }
 
-                // 固定解除ボタンの有効/無効
                 const hasAnyFixed = state.slides.some(s => typeof s.fixedDuration === 'number' && s.fixedDuration > 0);
                 el.clearAllFixedBtn.disabled = !hasAnyFixed;
 
-                // UI再描画（ドラッグ中などの軽量モードでは重いDOM再構築・保存をスキップ）
                 if (!lightweight) {
                     syncControlInputsFromState();
                     renderAnchorList();
@@ -1113,7 +1199,7 @@
             }
 
             // ==========================================
-            // 6. プレビュー更新 & フェードアウト制御
+            // 6. プレビュー更新 (画像・動画同期 & フェードアウト)
             // ==========================================
             function updatePreviewAtTime(time) {
                 const t = Math.max(0, time);
@@ -1127,12 +1213,12 @@
                     fadeRatio = Math.min(1, Math.max(0, (t - fadeStart) / state.fadeDuration));
                 }
 
-                // 音量フェード
-                if (state.fadeAudio && state.fadeDuration > 0) {
-                    el.audioPlayer.volume = Math.max(0, Math.min(1, state.baseVolume * (1 - fadeRatio)));
-                } else {
-                    el.audioPlayer.volume = state.baseVolume;
-                }
+                const currentVol = (state.fadeAudio && state.fadeDuration > 0)
+                    ? Math.max(0, Math.min(1, state.baseVolume * (1 - fadeRatio)))
+                    : state.baseVolume;
+
+                el.audioPlayer.volume = currentVol;
+                el.previewVideo.volume = currentVol;
 
                 // 画面暗転フェード
                 el.fadeBlackOverlay.style.opacity = (state.fadeVideo && state.fadeDuration > 0)
@@ -1147,49 +1233,91 @@
                 const item = findSlideAtTime(t);
                 if (!item) return;
 
-                // スライド内プログレス更新
+                const slideObj = item.slideObj;
                 const elapsed = Math.max(0, Math.min(item.duration, t - item.start));
                 const pct = item.duration > 0 ? (elapsed / item.duration) * 100 : 0;
                 const rem = Math.max(0, item.end - t);
                 el.slideProgressFill.style.width = `${pct.toFixed(1)}%`;
                 el.hudRemaining.textContent = `残り ${rem.toFixed(2)}s`;
 
-                // スライド切替時のみDOMを差分更新
+                // スライド切替時のDOM差分更新
                 if (item.slideNum !== state.lastRenderedSlideNum) {
                     state.lastRenderedSlideNum = item.slideNum;
-                    const slideObj = item.slideObj;
 
-                    if (slideObj.url) {
-                        el.previewImage.src = slideObj.url;
-                        el.previewImage.classList.remove('hidden');
-                        el.previewPlaceholder.classList.add('hidden');
-                    } else {
+                    if (slideObj.url && slideObj.mediaType === 'video') {
                         el.previewImage.classList.add('hidden');
-                        el.previewPlaceholder.classList.remove('hidden');
-                        el.placeholderNum.textContent = `Slide ${item.slideNum}`;
-                        el.placeholderFile.textContent = slideObj.name;
+                        el.previewPlaceholder.classList.add('hidden');
+                        el.previewVideo.classList.remove('hidden');
+                        if (state.lastRenderedVideoUrl !== slideObj.url) {
+                            el.previewVideo.src = slideObj.url;
+                            state.lastRenderedVideoUrl = slideObj.url;
+                        }
+                        el.previewVideo.muted = Boolean(slideObj.muted);
+                    } else {
+                        if (!el.previewVideo.paused) el.previewVideo.pause();
+                        el.previewVideo.classList.add('hidden');
+                        if (slideObj.url) {
+                            el.previewImage.src = slideObj.url;
+                            el.previewImage.classList.remove('hidden');
+                            el.previewPlaceholder.classList.add('hidden');
+                        } else {
+                            el.previewImage.classList.add('hidden');
+                            el.previewPlaceholder.classList.remove('hidden');
+                            el.placeholderNum.textContent = `Slide ${item.slideNum}`;
+                            el.placeholderFile.textContent = slideObj.name;
+                        }
                     }
 
                     el.hudSlideNum.textContent = `Slide ${item.slideNum} / ${state.slides.length}`;
                     el.hudFileName.textContent = slideObj.name;
                     el.hudSlideRange.textContent = `${formatTime(item.start)} 〜 ${formatTime(item.end)} (${item.duration.toFixed(2)}s)`;
+                    el.hudMediaBadge.classList.toggle('hidden', slideObj.mediaType !== 'video');
 
                     if (item.isAnchor) {
-                        el.hudModeBadge.textContent = 'アンカー';
-                        el.hudModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40';
+                        el.hudModeBadge.textContent = '目印';
+                        el.hudModeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200';
                     } else {
-                        el.hudModeBadge.textContent = '自動計算';
-                        el.hudModeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                        el.hudModeBadge.textContent = '自動';
+                        el.hudModeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
                     }
                     el.hudFixedBadge.classList.toggle('hidden', !item.isFixed);
 
                     if (state.lastActiveRowEl) {
-                        state.lastActiveRowEl.classList.remove('bg-indigo-500/15', 'ring-1', 'ring-inset', 'ring-indigo-500/40');
+                        state.lastActiveRowEl.classList.remove('bg-pink-50', 'ring-1', 'ring-inset', 'ring-pink-300');
                     }
                     const nextRow = el.scheduleTableBody.querySelector(`tr[data-slide-idx="${item.slideNum - 1}"]`);
                     if (nextRow) {
-                        nextRow.classList.add('bg-indigo-500/15', 'ring-1', 'ring-inset', 'ring-indigo-500/40');
+                        nextRow.classList.add('bg-pink-50', 'ring-1', 'ring-inset', 'ring-pink-300');
                         state.lastActiveRowEl = nextRow;
+                    }
+                }
+
+                // 動画スライドの再生位置・再生状態をBGMに同期
+                if (slideObj.url && slideObj.mediaType === 'video') {
+                    el.previewVideo.muted = Boolean(slideObj.muted);
+                    const vidDur = Number.isFinite(el.previewVideo.duration) && el.previewVideo.duration > 0
+                        ? el.previewVideo.duration
+                        : (slideObj.mediaDuration || 9999);
+                    const targetLocalT = Math.min(Math.max(0, t - item.start), Math.max(0, vidDur - 0.02));
+                    const isBgmPlaying = !el.audioPlayer.paused;
+
+                    if (isBgmPlaying) {
+                        el.previewVideo.playbackRate = el.audioPlayer.playbackRate || 1;
+                        if (t - item.start < vidDur - 0.05) {
+                            if (Math.abs((el.previewVideo.currentTime || 0) - targetLocalT) > 0.25) {
+                                try { el.previewVideo.currentTime = targetLocalT; } catch {}
+                            }
+                            if (el.previewVideo.paused) {
+                                el.previewVideo.play().catch(() => {});
+                            }
+                        } else if (!el.previewVideo.paused) {
+                            el.previewVideo.pause();
+                        }
+                    } else {
+                        if (!el.previewVideo.paused) el.previewVideo.pause();
+                        if (Math.abs((el.previewVideo.currentTime || 0) - targetLocalT) > 0.08) {
+                            try { el.previewVideo.currentTime = targetLocalT; } catch {}
+                        }
                     }
                 }
             }
@@ -1203,32 +1331,32 @@
                     const isRoot = a.slide === 1;
                     if (isRoot) {
                         return `
-                            <div data-anchor-id="${a.id}" class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                            <div data-anchor-id="${a.id}" class="bg-amber-50/60 border border-amber-200/80 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">開始</span>
-                                    <span class="font-mono text-slate-300 font-semibold">00:00.00</span>
-                                    <span class="text-slate-500">→</span>
-                                    <span class="font-mono text-white font-bold">Slide #1</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-800 font-bold">開始</span>
+                                    <span class="font-mono text-slate-700 font-bold">00:00.00</span>
+                                    <span class="text-slate-400">→</span>
+                                    <span class="font-mono text-slate-800 font-extrabold">Slide #1</span>
                                 </div>
-                                <span class="text-[11px] text-slate-500">固定基準</span>
+                                <span class="text-[11px] text-amber-700/70 font-medium">固定基準</span>
                             </div>
                         `;
                     }
                     return `
-                        <div data-anchor-id="${a.id}" class="bg-slate-950/70 border border-amber-500/30 rounded-xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div data-anchor-id="${a.id}" class="bg-white border border-amber-200 rounded-2xl px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm shadow-amber-100/40">
                             <div class="flex items-center gap-1">
-                                <button type="button" data-action="anchor-minus" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">-0.1</button>
-                                <input type="text" data-action="anchor-time" value="${formatTime(a.time)}" class="w-20 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded py-1 px-1.5 text-center font-mono text-amber-300 font-bold">
-                                <button type="button" data-action="anchor-plus" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">+0.1</button>
+                                <button type="button" data-action="anchor-minus" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-mono text-[11px] font-bold transition">-0.1</button>
+                                <input type="text" data-action="anchor-time" value="${formatTime(a.time)}" class="w-20 bg-amber-50/40 border border-amber-300 focus:border-amber-500 focus:bg-white focus:outline-none rounded-lg py-1 px-1.5 text-center font-mono text-amber-700 font-extrabold">
+                                <button type="button" data-action="anchor-plus" class="px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-mono text-[11px] font-bold transition">+0.1</button>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <span class="text-slate-400">Slide #</span>
-                                <input type="number" data-action="anchor-slide" min="2" max="${state.slides.length}" value="${a.slide}" class="w-12 bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded py-1 text-center font-mono text-white font-bold">
-                                <button type="button" data-action="anchor-seek" class="p-1.5 rounded bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition" title="この時刻へ移動">
+                                <span class="text-slate-500 font-bold">Slide #</span>
+                                <input type="number" data-action="anchor-slide" min="2" max="${state.slides.length}" value="${a.slide}" class="w-12 bg-white border border-amber-300 focus:border-amber-500 focus:outline-none rounded-lg py-1 text-center font-mono text-slate-800 font-extrabold">
+                                <button type="button" data-action="anchor-seek" class="p-1.5 rounded-lg bg-pink-50 hover:bg-pink-500 text-pink-600 hover:text-white transition" title="この時刻へ移動">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </button>
-                                <button type="button" data-action="anchor-delete" class="p-1.5 rounded bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition" title="削除">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <button type="button" data-action="anchor-delete" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-500 hover:text-white transition" title="削除">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
                         </div>
@@ -1242,40 +1370,57 @@
                 const html = state.schedule.map((item, idx) => {
                     const s = item.slideObj;
                     const isMoved = state.lastMovedSlideId === s.id;
+                    const isVideo = s.mediaType === 'video';
                     const rowTone = item.hasError
-                        ? 'bg-rose-500/10'
+                        ? 'bg-rose-50/90'
                         : isMoved
-                            ? 'bg-emerald-500/15'
-                            : 'hover:bg-slate-800/40';
+                            ? 'bg-emerald-50/90'
+                            : 'hover:bg-rose-50/40';
 
-                    const thumbHtml = s.url
-                        ? `<img src="${s.url}" alt="" class="w-11 h-6 object-cover rounded border border-slate-700 shrink-0">`
-                        : `<div class="w-11 h-6 rounded border border-slate-700 bg-slate-950 flex items-center justify-center text-[10px] text-slate-500 shrink-0">#${item.slideNum}</div>`;
+                    let thumbHtml;
+                    if (isVideo && s.thumbUrl) {
+                        thumbHtml = `<div class="relative w-12 h-7 rounded-lg overflow-hidden border border-violet-200 shrink-0"><img src="${s.thumbUrl}" alt="" class="w-full h-full object-cover"><span class="absolute bottom-0 right-0 bg-violet-600/90 text-white text-[8px] px-1 font-sans font-bold">動画</span></div>`;
+                    } else if (isVideo && s.url) {
+                        thumbHtml = `<div class="w-12 h-7 rounded-lg border border-violet-200 bg-violet-50 flex items-center justify-center text-[10px] text-violet-600 font-bold shrink-0">🎬</div>`;
+                    } else if (s.url) {
+                        thumbHtml = `<img src="${s.url}" alt="" class="w-12 h-7 object-cover rounded-lg border border-pink-100 shrink-0">`;
+                    } else {
+                        thumbHtml = `<div class="w-12 h-7 rounded-lg border border-pink-100 bg-rose-50/60 flex items-center justify-center text-[10px] text-slate-400 font-bold shrink-0">#${item.slideNum}</div>`;
+                    }
 
                     const startCellHtml = item.slideNum === 1
-                        ? `<span class="text-amber-300 font-bold">00:00.00</span>`
+                        ? `<span class="text-amber-600 font-extrabold">00:00.00</span>`
                         : `
                             <div class="flex items-center gap-1">
-                                <input type="text" data-action="slide-start-anchor" value="${formatTime(item.start)}" class="w-20 bg-slate-950 border ${item.isAnchor ? 'border-amber-500/70 text-amber-300 font-bold' : 'border-slate-800 text-slate-300'} focus:border-amber-400 focus:outline-none rounded py-0.5 px-1.5 text-center text-xs">
-                                <button type="button" data-action="slide-pin-anchor" class="p-1 rounded ${item.isAnchor ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400 hover:text-amber-300'} transition" title="現在の再生位置をこのスライドのアンカーに設定">
+                                <input type="text" data-action="slide-start-anchor" value="${formatTime(item.start)}" class="w-20 bg-white border ${item.isAnchor ? 'border-amber-400 bg-amber-50/60 text-amber-700 font-extrabold' : 'border-pink-100 text-slate-600'} focus:border-amber-400 focus:outline-none rounded-lg py-0.5 px-1.5 text-center text-xs">
+                                <button type="button" data-action="slide-pin-anchor" class="p-1 rounded-lg ${item.isAnchor ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-400 hover:bg-amber-50 hover:text-amber-600'} transition" title="現在の再生位置をこのスライドの目印に設定">
                                     📌
                                 </button>
-                                ${item.isAnchor ? `<button type="button" data-action="slide-unpin-anchor" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white text-[10px] transition" title="アンカー解除">✕</button>` : ''}
+                                ${item.isAnchor ? `<button type="button" data-action="slide-unpin-anchor" class="px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-500 text-slate-500 hover:text-white text-[10px] font-bold transition" title="目印を解除">✕</button>` : ''}
                             </div>
                         `;
 
+                    const muteBtnHtml = isVideo
+                        ? `<button type="button" data-action="toggle-video-mute" class="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold border transition ${s.muted ? 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-violet-50 hover:text-violet-600' : 'bg-violet-100 text-violet-700 border-violet-300 hover:bg-violet-200'}" title="動画の元音声をON/OFF">${s.muted ? '🔇 消音' : '🔊 音あり'}</button>`
+                        : '';
+
                     const badgesHtml = `
-                        <div class="flex flex-wrap items-center gap-1">
+                        <div class="flex flex-wrap items-center gap-1 font-sans">
+                            ${isVideo
+                                ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 border border-violet-200">🎬 動画</span>`
+                                : ''
+                            }
+                            ${muteBtnHtml}
                             ${item.isAnchor
-                                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">アンカー</span>`
-                                : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">自動</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">目印</span>`
+                                : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">自動</span>`
                             }
                             ${item.isFixed
-                                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔒固定</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">🔒固定</span>`
                                 : ''
                             }
                             ${item.hasError
-                                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/25 text-rose-300 border border-rose-500/50">超過</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-600 border border-rose-300">超過</span>`
                                 : ''
                             }
                         </div>
@@ -1283,32 +1428,32 @@
 
                     return `
                         <tr draggable="true" data-slide-idx="${idx}" class="${rowTone} transition-colors">
-                            <td class="py-2 px-2 text-center cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300 select-none" title="ドラッグして並び替え">⋮⋮</td>
+                            <td class="py-2 px-2 text-center cursor-grab active:cursor-grabbing text-pink-300 hover:text-pink-500 select-none font-bold" title="ドラッグして並び替え">⋮⋮</td>
                             <td class="py-2 px-3">
                                 <button type="button" data-action="seek-slide" class="flex items-center gap-2 text-left group">
                                     ${thumbHtml}
-                                    <span class="font-bold text-slate-200 group-hover:text-indigo-300 transition">#${item.slideNum}</span>
+                                    <span class="font-extrabold text-slate-700 group-hover:text-pink-600 transition">#${item.slideNum}</span>
                                 </button>
                             </td>
-                            <td class="py-2 px-3 max-w-[180px] truncate text-slate-300" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</td>
+                            <td class="py-2 px-3 max-w-[180px] truncate text-slate-600 font-sans font-medium" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</td>
                             <td class="py-2 px-3">${startCellHtml}</td>
                             <td class="py-2 px-3 text-slate-400">${formatTime(item.end)}</td>
                             <td class="py-2 px-3">
                                 <div class="flex items-center gap-1">
-                                    <button type="button" data-action="dur-minus" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] transition">-0.5</button>
-                                    <input type="number" step="0.1" min="0.1" data-action="dur-input" value="${item.duration.toFixed(2)}" class="w-16 bg-slate-950 border ${item.isFixed ? 'border-cyan-500/70 text-cyan-300 font-bold' : 'border-slate-800 text-slate-200'} focus:border-cyan-400 focus:outline-none rounded py-0.5 text-center text-xs">
-                                    <button type="button" data-action="dur-plus" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] transition">+0.5</button>
-                                    ${item.isFixed ? `<button type="button" data-action="dur-reset" class="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 text-[10px] transition" title="時間固定を解除">↺ 解除</button>` : ''}
+                                    <button type="button" data-action="dur-minus" class="px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-pink-100 text-slate-600 hover:text-pink-700 text-[11px] font-bold transition">-0.5</button>
+                                    <input type="number" step="0.1" min="0.1" data-action="dur-input" value="${item.duration.toFixed(2)}" class="w-16 bg-white border ${item.isFixed ? 'border-sky-400 bg-sky-50/50 text-sky-700 font-extrabold' : 'border-pink-100 text-slate-700'} focus:border-sky-400 focus:outline-none rounded-lg py-0.5 text-center text-xs">
+                                    <button type="button" data-action="dur-plus" class="px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-pink-100 text-slate-600 hover:text-pink-700 text-[11px] font-bold transition">+0.5</button>
+                                    ${item.isFixed ? `<button type="button" data-action="dur-reset" class="px-1.5 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 text-[10px] font-sans font-bold transition" title="時間固定を解除">↺ 解除</button>` : ''}
                                 </div>
                             </td>
                             <td class="py-2 px-3">${badgesHtml}</td>
                             <td class="py-2 px-3 text-right">
-                                <div class="inline-flex items-center gap-1">
-                                    <button type="button" data-action="move-up" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs transition" title="上へ">↑</button>
-                                    <button type="button" data-action="move-down" ${idx === total - 1 ? 'disabled' : ''} class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 text-xs transition" title="下へ">↓</button>
-                                    <button type="button" data-action="replace-img" class="px-2 py-1 rounded bg-slate-800 hover:bg-emerald-600 text-slate-300 hover:text-white text-[11px] transition" title="画像を差し替え">差替</button>
-                                    <button type="button" data-action="delete-slide" ${total <= MIN_SLIDES ? 'disabled' : ''} class="p-1 rounded bg-slate-800 hover:bg-rose-600 disabled:opacity-30 text-slate-400 hover:text-white transition" title="削除">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <div class="inline-flex items-center gap-1 font-sans">
+                                    <button type="button" data-action="move-up" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-pink-100 disabled:opacity-30 text-slate-600 text-xs font-bold transition" title="上へ">↑</button>
+                                    <button type="button" data-action="move-down" ${idx === total - 1 ? 'disabled' : ''} class="px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-pink-100 disabled:opacity-30 text-slate-600 text-xs font-bold transition" title="下へ">↓</button>
+                                    <button type="button" data-action="replace-img" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-bold transition" title="画像または動画に差し替え">差替</button>
+                                    <button type="button" data-action="delete-slide" ${total <= MIN_SLIDES ? 'disabled' : ''} class="p-1 rounded-lg bg-slate-100 hover:bg-rose-500 disabled:opacity-30 text-slate-400 hover:text-white transition" title="削除">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </div>
                             </td>
@@ -1322,7 +1467,7 @@
             }
 
             // ==========================================
-            // 8. 波形タイムライン描画 (オフスクリーンキャッシュ)
+            // 8. 波形タイムライン描画 (オフスクリーンキャッシュ・ライトテーマ)
             // ==========================================
             function resizeCanvas() {
                 const rect = el.canvasWrap.getBoundingClientRect();
@@ -1349,24 +1494,24 @@
                 const dur = Math.max(0.1, state.audioDuration);
                 const timeToX = (t) => (t / dur) * w;
 
-                // 背景
-                ctx.fillStyle = '#020617';
+                // やさしい白〜ペールピンク背景
+                ctx.fillStyle = '#fffcfd';
                 ctx.fillRect(0, 0, w, h);
 
                 // センターライン
-                ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.2)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(0, h / 2);
                 ctx.lineTo(w, h / 2);
                 ctx.stroke();
 
-                // 時間固定スライドのシアン帯
+                // 時間固定スライドの水色帯
                 for (const item of state.schedule) {
                     if (item.isFixed) {
                         const x1 = timeToX(item.start);
                         const x2 = timeToX(item.end);
-                        ctx.fillStyle = item.hasError ? 'rgba(244, 63, 94, 0.2)' : 'rgba(6, 182, 212, 0.16)';
+                        ctx.fillStyle = item.hasError ? 'rgba(244, 63, 94, 0.16)' : 'rgba(56, 189, 248, 0.18)';
                         ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h);
                     }
                 }
@@ -1376,41 +1521,45 @@
                 if (state.fadeDuration > 0 && (state.fadeAudio || state.fadeVideo)) {
                     const fadeStartX = timeToX(Math.max(0, state.endTime - state.fadeDuration));
                     const grad = ctx.createLinearGradient(fadeStartX, 0, endX, 0);
-                    grad.addColorStop(0, 'rgba(244, 63, 94, 0.03)');
-                    grad.addColorStop(1, 'rgba(244, 63, 94, 0.32)');
+                    grad.addColorStop(0, 'rgba(251, 113, 133, 0.04)');
+                    grad.addColorStop(1, 'rgba(244, 63, 94, 0.28)');
                     ctx.fillStyle = grad;
                     ctx.fillRect(fadeStartX, 0, Math.max(0, endX - fadeStartX), h);
                 }
 
-                // 波形バー描画
+                // 波形バー描画（パステルピンク〜ラベンダーグラデーション）
                 const peaks = state.waveformPeaks;
                 if (peaks.length > 0) {
                     const barW = w / peaks.length;
                     const midY = h / 2;
                     const maxBarH = h * 0.4;
-                    ctx.fillStyle = '#6366f1';
+                    const waveGrad = ctx.createLinearGradient(0, 0, w, 0);
+                    waveGrad.addColorStop(0, '#f472b6');
+                    waveGrad.addColorStop(0.5, '#fb923c');
+                    waveGrad.addColorStop(1, '#a78bfa');
+                    ctx.fillStyle = waveGrad;
                     for (let i = 0; i < peaks.length; i++) {
                         const x = i * barW;
                         const barH = Math.max(2, peaks[i] * maxBarH);
-                        ctx.fillRect(x, midY - barH, Math.max(1, barW - 0.6), barH * 2);
+                        ctx.fillRect(x, midY - barH, Math.max(1, barW - 0.7), barH * 2);
                     }
                 } else {
-                    ctx.fillStyle = '#475569';
-                    ctx.font = '12px Inter, sans-serif';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = 'bold 12px "M PLUS Rounded 1c", sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('BGMを読み込むか「テストBGM生成」を押すと波形が表示されます', w / 2, h / 2 + 4);
+                    ctx.fillText('BGMを読み込むか「テストBGM生成」を押すと音楽グラフが表示されます', w / 2, h / 2 + 4);
                 }
 
-                // エンド時刻以降の未使用エリアを暗くマスク
+                // エンド時刻以降の未使用エリアを淡くマスク
                 if (endX < w) {
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                    ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
                     ctx.fillRect(endX, 0, w - endX, h);
                 }
 
                 // 自動計算ポイント（エメラルド破線）
                 ctx.save();
-                ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
-                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+                ctx.lineWidth = 1.2;
                 ctx.setLineDash([4, 4]);
                 for (const item of state.schedule) {
                     if (!item.isAnchor && item.start > 0 && item.start < state.endTime) {
@@ -1423,12 +1572,12 @@
                 }
                 ctx.restore();
 
-                // アンカーライン（アンバー太線 + ラベル）
+                // アンカーライン（オレンジ太線 + ラベル）
                 for (const a of state.anchors) {
                     if (a.slide === 1) continue;
                     const x = timeToX(a.time);
                     ctx.strokeStyle = '#f59e0b';
-                    ctx.lineWidth = 2;
+                    ctx.lineWidth = 2.2;
                     ctx.beginPath();
                     ctx.moveTo(x, 0);
                     ctx.lineTo(x, h);
@@ -1436,11 +1585,11 @@
 
                     const label = `#${a.slide}`;
                     ctx.font = 'bold 10px "JetBrains Mono", monospace';
-                    const tw = ctx.measureText(label).width + 8;
+                    const tw = ctx.measureText(label).width + 10;
                     const bx = Math.min(w - tw - 2, Math.max(2, x - tw / 2));
                     ctx.fillStyle = '#f59e0b';
                     ctx.fillRect(bx, 4, tw, 16);
-                    ctx.fillStyle = '#020617';
+                    ctx.fillStyle = '#ffffff';
                     ctx.textAlign = 'center';
                     ctx.fillText(label, bx + tw / 2, 15);
                 }
@@ -1470,27 +1619,26 @@
                 if (staticCacheDirty) {
                     drawStaticWaveformCache();
                 }
-                const dpr = window.devicePixelRatio || 1;
                 waveCtx.save();
                 waveCtx.setTransform(1, 0, 0, 1, 0, 0);
                 waveCtx.drawImage(staticCanvas, 0, 0);
                 waveCtx.restore();
 
-                // 再生ヘッド描画
+                // 再生ヘッド描画（視認性の高いビビッドピンク）
                 const dur = Math.max(0.1, state.audioDuration);
                 const cur = el.audioPlayer.currentTime || 0;
                 const x = (cur / dur) * canvasWidth;
 
-                waveCtx.strokeStyle = '#ffffff';
-                waveCtx.lineWidth = 2;
+                waveCtx.strokeStyle = '#ec4899';
+                waveCtx.lineWidth = 2.2;
                 waveCtx.beginPath();
                 waveCtx.moveTo(x, 0);
                 waveCtx.lineTo(x, canvasHeight);
                 waveCtx.stroke();
 
-                waveCtx.fillStyle = '#ffffff';
+                waveCtx.fillStyle = '#ec4899';
                 waveCtx.beginPath();
-                waveCtx.arc(x, 6, 4, 0, Math.PI * 2);
+                waveCtx.arc(x, 7, 4.5, 0, Math.PI * 2);
                 waveCtx.fill();
             }
 
@@ -1505,7 +1653,7 @@
                 const relX = clientX - rect.left;
                 const dur = Math.max(0.1, state.audioDuration);
                 let closest = null;
-                let minDist = 10; // px
+                let minDist = 10;
                 for (const a of state.anchors) {
                     if (a.slide === 1) continue;
                     const ax = (a.time / dur) * rect.width;
@@ -1571,12 +1719,14 @@
 
             function playbackLoop() {
                 if (el.audioPlayer.paused) {
+                    if (!el.previewVideo.paused) el.previewVideo.pause();
                     state.rafId = null;
                     return;
                 }
                 const cur = el.audioPlayer.currentTime;
                 if (cur >= state.endTime) {
                     el.audioPlayer.pause();
+                    if (!el.previewVideo.paused) el.previewVideo.pause();
                     el.audioPlayer.currentTime = state.endTime;
                     updatePreviewAtTime(state.endTime);
                     renderWaveformFrame();
@@ -1603,6 +1753,7 @@
                     });
                 } else {
                     el.audioPlayer.pause();
+                    if (!el.previewVideo.paused) el.previewVideo.pause();
                     updatePlayButtonUI();
                 }
             }
@@ -1635,7 +1786,7 @@
                 pushHistory();
                 state.anchors.push({ id: state.nextAnchorId++, time: cur, slide: suggestedSlide });
                 recalculateSchedule();
-                showToast(`${formatTime(cur)} に Slide #${suggestedSlide} のアンカーを追加しました`);
+                showToast(`${formatTime(cur)} に Slide #${suggestedSlide} の目印を追加しました`);
             }
 
             function addManualAnchor() {
@@ -1648,7 +1799,7 @@
                     }
                 }
                 if (nextSlide === -1) {
-                    showToast('すべてのスライドにアンカーが設定されています', true);
+                    showToast('すべてのスライドに目印が設定されています', true);
                     return;
                 }
                 const item = state.schedule[nextSlide - 1];
@@ -1670,7 +1821,7 @@
                     state.anchors.push({ id: state.nextAnchorId++, time: clamped, slide: slideNum });
                 }
                 recalculateSchedule();
-                showToast(`Slide #${slideNum} を ${formatTime(clamped)} にアンカー固定しました`);
+                showToast(`Slide #${slideNum} を ${formatTime(clamped)} に目印固定しました`);
             }
 
             function removeSlideAnchor(slideNum) {
@@ -1678,7 +1829,7 @@
                 pushHistory();
                 state.anchors = state.anchors.filter(a => a.slide !== slideNum);
                 recalculateSchedule();
-                showToast(`Slide #${slideNum} のアンカーを解除しました`);
+                showToast(`Slide #${slideNum} の目印を解除しました`);
             }
 
             function moveSlide(fromIdx, toIdx) {
@@ -1707,7 +1858,7 @@
             }
 
             // ==========================================
-            // 11. 音声・画像読み込み & テストBGM生成
+            // 11. 音声・画像/動画読み込み & テストBGM生成
             // ==========================================
             function extractWaveformPeaks(audioBuffer, numBars = 240) {
                 const channel = audioBuffer.getChannelData(0);
@@ -1749,7 +1900,7 @@
 
                     el.audioFileName.textContent = fileName;
                     el.audioStatusBadge.textContent = '読込済';
-                    el.audioStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300';
+                    el.audioStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-600';
 
                     recalculateSchedule();
                     showToast(`BGM「${fileName}」を読み込みました (${formatTime(decoded.duration)})`);
@@ -1765,17 +1916,36 @@
                 await loadAudioFromBuffer(arrayBuffer, file.name, objectUrl);
             }
 
-            function handleImageFiles(fileList, appendMode = false) {
+            /** 画像・動画ファイルの混在読み込み（動画は自動で元の長さを時間固定） */
+            async function handleMediaFiles(fileList, appendMode = false) {
                 const files = Array.from(fileList || [])
-                    .filter(f => f.type.startsWith('image/'))
+                    .filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'))
                     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
                 if (files.length === 0) return;
 
-                pushHistory();
-                const newSlides = files.map(f => createSlideObj(f.name, URL.createObjectURL(f), null));
+                const newSlides = [];
+                let videoAdded = 0;
+                for (const f of files) {
+                    if (f.type.startsWith('video/')) {
+                        const probed = await probeVideoFile(f);
+                        newSlides.push(createSlideObj(
+                            f.name,
+                            probed.url,
+                            probed.duration, // 動画本来の長さを自動固定
+                            'video',
+                            probed.duration,
+                            true,            // 初期はミュート
+                            probed.thumbUrl
+                        ));
+                        videoAdded++;
+                    } else {
+                        newSlides.push(createSlideObj(f.name, URL.createObjectURL(f), null, 'image', null, true, null));
+                    }
+                }
 
-                const hasAnyRealImg = state.slides.some(s => Boolean(s.url));
-                if (appendMode || hasAnyRealImg) {
+                pushHistory();
+                const hasAnyRealMedia = state.slides.some(s => Boolean(s.url));
+                if (appendMode || hasAnyRealMedia) {
                     state.slides.push(...newSlides);
                 } else {
                     state.slides = newSlides;
@@ -1788,10 +1958,14 @@
                         state.slides.push(createSlideObj(defaultSlideName(state.slides.length + 1)));
                     }
                 }
-                // 範囲外のアンカーを除去
                 state.anchors = state.anchors.filter(a => a.slide <= state.slides.length);
                 recalculateSchedule();
-                showToast(`${files.length}枚のスライド画像を読み込みました`);
+
+                if (videoAdded > 0) {
+                    showToast(`${files.length}件（うち動画${videoAdded}件・長さ自動固定）を読み込みました`);
+                } else {
+                    showToast(`${files.length}枚のスライド画像を読み込みました`);
+                }
             }
 
             function encodeWavFromFloat32(samples, sampleRate) {
@@ -1841,13 +2015,11 @@
                     const localBeat = t % 0.5;
                     let sig = 0;
 
-                    // パッド和音
                     const padVol = t >= 16 && t < 24 ? 0.14 : 0.10;
                     for (let c = 0; c < chord.length; c++) {
                         sig += Math.sin(2 * Math.PI * chord[c] * t) * (padVol / 3);
                     }
 
-                    // キックビート (0〜24秒)
                     if (t < 24.0 && localBeat < 0.14) {
                         const kickEnv = Math.exp(-localBeat * 22);
                         const kickFreq = 110 * Math.exp(-localBeat * 25) + 45;
@@ -1855,7 +2027,6 @@
                         sig += Math.sin(2 * Math.PI * kickFreq * localBeat) * kickEnv * kickVol;
                     }
 
-                    // アルペジオ (8〜24秒)
                     if (t >= 8.0 && t < 24.0) {
                         const step = Math.floor(t / 0.25);
                         const localStep = t % 0.25;
@@ -1864,7 +2035,6 @@
                         sig += Math.sin(2 * Math.PI * freq * localStep) * Math.exp(-localStep * 10) * (t >= 16 ? 0.18 : 0.11);
                     }
 
-                    // セクション切替チャイム (8s, 16s, 24s)
                     for (const [mt, mf] of [[8.0, 523.25], [16.0, 659.25], [24.0, 523.25]]) {
                         if (t >= mt && t < mt + 0.7) {
                             const lt = t - mt;
@@ -1872,7 +2042,6 @@
                         }
                     }
 
-                    // 末尾フェード
                     if (t >= 27.0) {
                         sig *= Math.max(0, (30.0 - t) / 3.0);
                     }
@@ -1883,7 +2052,6 @@
                 const blob = new Blob([wavBuffer], { type: 'audio/wav' });
                 const url = URL.createObjectURL(blob);
 
-                // サンプルアンカーを自動セット
                 pushHistory();
                 if (state.slides.length >= 9) {
                     state.anchors = [
@@ -1898,13 +2066,15 @@
             }
 
             // ==========================================
-            // 12. CSV / MoviePy v2 / 動画直接書き出し
+            // 12. CSV / MoviePy v2 / 動画直接書き出し (画像＆動画混在対応)
             // ==========================================
             function exportCsv() {
-                const header = 'slide_num,filename,start_sec,end_sec,duration_sec,type,fixed_duration\n';
+                const header = 'slide_num,filename,media_type,muted,start_sec,end_sec,duration_sec,type,fixed_duration\n';
                 const rows = state.schedule.map(item => [
                     item.slideNum,
                     `"${item.slideObj.name.replace(/"/g, '""')}"`,
+                    item.slideObj.mediaType,
+                    item.slideObj.mediaType === 'video' ? (item.slideObj.muted ? 'yes' : 'no') : '-',
                     item.start.toFixed(3),
                     item.end.toFixed(3),
                     item.duration.toFixed(3),
@@ -1923,36 +2093,54 @@
             }
 
             function copyMoviePyCode() {
-                const slidesLines = state.schedule.map(item =>
-                    `    ("${item.slideObj.name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}", ${item.duration.toFixed(3)}),  # ${formatTime(item.start)} - ${formatTime(item.end)} (${item.isAnchor ? 'anchor' : 'auto'}${item.isFixed ? ', fixed' : ''})`
-                ).join('\n');
+                const slidesLines = state.schedule.map(item => {
+                    const s = item.slideObj;
+                    const escaped = s.name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                    return `    ("${escaped}", ${item.duration.toFixed(3)}, "${s.mediaType}", ${s.muted ? 'True' : 'False'}),  # ${formatTime(item.start)} - ${formatTime(item.end)}`;
+                }).join('\n');
 
                 const fadeDur = state.fadeDuration.toFixed(2);
                 const videoEffects = state.fadeVideo && state.fadeDuration > 0
                     ? `video = video.with_effects([vfx.FadeOut(${fadeDur})])`
                     : `# 画面フェードアウトなし`;
                 const audioEffects = state.fadeAudio && state.fadeDuration > 0
-                    ? `audio = audio.with_effects([afx.AudioFadeOut(${fadeDur})])`
+                    ? `bgm = bgm.with_effects([afx.AudioFadeOut(${fadeDur})])`
                     : `# BGMフェードアウトなし`;
 
-                const code = `from moviepy import ImageClip, AudioFileClip, concatenate_videoclips, vfx, afx
+                const code = `from moviepy import ImageClip, VideoFileClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips, vfx, afx
 
-# Slide & BGM Sync Studio から書き出した設定 (MoviePy v2対応)
+# Slide & BGM Sync Studio から書き出した設定 (MoviePy v2対応・画像/動画混在OK)
 BGM_FILE = "${state.audioFileName.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"
 END_TIME = ${state.endTime.toFixed(3)}
 
+# (ファイル名, 表示秒数, 種別 "image"|"video", 動画ミュート True|False)
 SLIDES = [
 ${slidesLines}
 ]
 
-clips = [ImageClip(img).with_duration(dur) for img, dur in SLIDES]
+clips = []
+for path, dur, media_type, muted in SLIDES:
+    if media_type == "video":
+        c = VideoFileClip(path)
+        c = c.subclipped(0, min(dur, c.duration))
+        if muted:
+            c = c.without_audio()
+        clips.append(c)
+    else:
+        clips.append(ImageClip(path).with_duration(dur))
+
 video = concatenate_videoclips(clips, method="compose").subclipped(0, END_TIME)
 ${videoEffects}
 
-audio = AudioFileClip(BGM_FILE).subclipped(0, min(END_TIME, video.duration))
+bgm = AudioFileClip(BGM_FILE).subclipped(0, min(END_TIME, video.duration))
 ${audioEffects}
 
-final_video = video.with_audio(audio)
+if video.audio is not None:
+    final_audio = CompositeAudioClip([video.audio, bgm])
+else:
+    final_audio = bgm
+
+final_video = video.with_audio(final_audio)
 final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_codec="aac")
 `;
                 copyTextToClipboard(code);
@@ -1969,13 +2157,12 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                     return;
                 }
 
-                // 再生中なら一時停止
                 if (!el.audioPlayer.paused) {
                     el.audioPlayer.pause();
+                    if (!el.previewVideo.paused) el.previewVideo.pause();
                     updatePlayButtonUI();
                 }
 
-                // 対応MIMEタイプ判定
                 const mimeCandidates = [
                     { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', label: 'MP4' },
                     { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
@@ -1987,7 +2174,7 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
 
                 state.isExportingVideo = true;
                 el.exportFormatBadge.textContent = chosen.label;
-                el.exportStatusText.textContent = '画像と音声を準備中...';
+                el.exportStatusText.textContent = '画像・動画・音声を準備中...';
                 el.exportPercentText.textContent = '0%';
                 el.exportProgressBar.style.width = '0%';
                 el.exportTimeText.textContent = `00:00.00 / ${formatTime(state.endTime)}`;
@@ -1999,10 +2186,16 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                 let recorder = null;
                 let sourceNode = null;
                 let exportRaf = null;
+                let loadedMedia = [];
 
                 const cleanup = () => {
                     if (exportRaf) cancelAnimationFrame(exportRaf);
                     try { if (sourceNode) sourceNode.stop(); } catch {}
+                    loadedMedia.forEach(m => {
+                        if (m && m.type === 'video' && m.el) {
+                            try { m.el.pause(); m.el.src = ''; } catch {}
+                        }
+                    });
                     try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch {}
                     state.isExportingVideo = false;
                     state.cancelExportFn = null;
@@ -2018,37 +2211,62 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                 };
 
                 try {
-                    // 画像をプリロード
-                    const loadedImgs = await Promise.all(state.slides.map(s => new Promise(resolve => {
+                    // Web Audio API セットアップ
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const decoded = await audioCtx.decodeAudioData(state.audioArrayBuffer.slice(0));
+                    const destNode = audioCtx.createMediaStreamDestination();
+                    const masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+                    masterGain.connect(destNode);
+
+                    // 画像・動画をプリロード
+                    loadedMedia = await Promise.all(state.slides.map(s => new Promise(resolve => {
                         if (!s.url) return resolve(null);
-                        const img = new Image();
-                        img.onload = () => resolve(img);
-                        img.onerror = () => resolve(null);
-                        img.src = s.url;
+                        if (s.mediaType === 'video') {
+                            const vid = document.createElement('video');
+                            vid.src = s.url;
+                            vid.preload = 'auto';
+                            vid.playsInline = true;
+                            vid.muted = Boolean(s.muted);
+                            const timer = setTimeout(() => resolve({ type: 'video', el: vid, muted: Boolean(s.muted) }), 4000);
+                            vid.onloadeddata = () => {
+                                clearTimeout(timer);
+                                // 音声ありの動画はWeb AudioのmasterGainへ接続
+                                if (!s.muted) {
+                                    try {
+                                        const vidSource = audioCtx.createMediaElementSource(vid);
+                                        vidSource.connect(masterGain);
+                                    } catch {
+                                        // 接続できない場合は映像のみ
+                                    }
+                                }
+                                resolve({ type: 'video', el: vid, muted: Boolean(s.muted) });
+                            };
+                            vid.onerror = () => {
+                                clearTimeout(timer);
+                                resolve(null);
+                            };
+                        } else {
+                            const img = new Image();
+                            img.onload = () => resolve({ type: 'image', el: img });
+                            img.onerror = () => resolve(null);
+                            img.src = s.url;
+                        }
                     })));
 
                     if (cancelled) return;
 
-                    // Web Audio APIで音声とゲインフェードをセットアップ
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    const decoded = await audioCtx.decodeAudioData(state.audioArrayBuffer.slice(0));
-                    const destNode = audioCtx.createMediaStreamDestination();
-                    const gainNode = audioCtx.createGain();
-                    gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
-
                     const totalDur = state.endTime;
                     if (state.fadeAudio && state.fadeDuration > 0) {
                         const fadeStart = Math.max(0, totalDur - state.fadeDuration);
-                        gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime + fadeStart);
-                        gainNode.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + totalDur);
+                        masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime + fadeStart);
+                        masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + totalDur);
                     }
 
                     sourceNode = audioCtx.createBufferSource();
                     sourceNode.buffer = decoded;
-                    sourceNode.connect(gainNode);
-                    gainNode.connect(destNode);
+                    sourceNode.connect(masterGain);
 
-                    // オフスクリーン1280x720 Canvas
                     const renderCanvas = document.createElement('canvas');
                     renderCanvas.width = 1280;
                     renderCanvas.height = 720;
@@ -2073,35 +2291,59 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                         recorder.onstop = () => resolve();
                     });
 
+                    let activeExportSlideNum = -1;
+
                     const drawFrameAt = (t) => {
-                        rctx.fillStyle = '#020617';
+                        rctx.fillStyle = '#0f172a';
                         rctx.fillRect(0, 0, 1280, 720);
 
                         const item = findSlideAtTime(t);
                         if (item) {
-                            const img = loadedImgs[item.slideNum - 1];
-                            if (img) {
+                            // スライドが切り替わったら動画の再生・停止を切替
+                            if (item.slideNum !== activeExportSlideNum) {
+                                if (activeExportSlideNum > 0) {
+                                    const prevM = loadedMedia[activeExportSlideNum - 1];
+                                    if (prevM && prevM.type === 'video' && prevM.el) {
+                                        prevM.el.pause();
+                                    }
+                                }
+                                activeExportSlideNum = item.slideNum;
+                                const curM = loadedMedia[item.slideNum - 1];
+                                if (curM && curM.type === 'video' && curM.el) {
+                                    try { curM.el.currentTime = 0; } catch {}
+                                    curM.el.play().catch(() => {});
+                                }
+                            }
+
+                            const media = loadedMedia[item.slideNum - 1];
+                            if (media && media.type === 'image' && media.el) {
+                                const img = media.el;
                                 const scale = Math.min(1280 / img.width, 720 / img.height);
                                 const dw = img.width * scale;
                                 const dh = img.height * scale;
                                 rctx.drawImage(img, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
+                            } else if (media && media.type === 'video' && media.el && media.el.videoWidth > 0) {
+                                const vid = media.el;
+                                const scale = Math.min(1280 / vid.videoWidth, 720 / vid.videoHeight);
+                                const dw = vid.videoWidth * scale;
+                                const dh = vid.videoHeight * scale;
+                                rctx.drawImage(vid, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
                             } else {
-                                rctx.fillStyle = '#0f172a';
+                                rctx.fillStyle = '#1e293b';
                                 rctx.fillRect(80, 80, 1120, 560);
-                                rctx.strokeStyle = '#334155';
+                                rctx.strokeStyle = '#f472b6';
                                 rctx.lineWidth = 4;
                                 rctx.strokeRect(80, 80, 1120, 560);
                                 rctx.fillStyle = '#f8fafc';
-                                rctx.font = 'bold 84px Inter, sans-serif';
+                                rctx.font = 'bold 84px "M PLUS Rounded 1c", sans-serif';
                                 rctx.textAlign = 'center';
                                 rctx.fillText(`Slide ${item.slideNum}`, 640, 350);
-                                rctx.fillStyle = '#94a3b8';
+                                rctx.fillStyle = '#fbcfe8';
                                 rctx.font = '32px "JetBrains Mono", monospace';
                                 rctx.fillText(item.slideObj.name, 640, 420);
                             }
                         }
 
-                        // 画面暗転フェードアウト
                         if (state.fadeVideo && state.fadeDuration > 0) {
                             const fadeStart = Math.max(0, totalDur - state.fadeDuration);
                             if (t >= fadeStart) {
@@ -2112,7 +2354,6 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                         }
                     };
 
-                    // 録画開始
                     drawFrameAt(0);
                     recorder.start(200);
                     const startCtxTime = audioCtx.currentTime;
@@ -2153,7 +2394,7 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                         cleanup();
                         showToast(`動画ファイル (.${chosen.ext}) をダウンロードしました！`);
                     }
-                } catch (err) {
+                } catch {
                     cleanup();
                     showToast('動画の書き出し中にエラーが発生しました', true);
                 }
@@ -2176,6 +2417,9 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
             el.helpModal.addEventListener('click', (e) => {
                 if (e.target === el.helpModal) closeHelpModal();
             });
+            el.cancelExportBtn.addEventListener('click', () => {
+                if (state.cancelExportFn) state.cancelExportFn();
+            });
 
             el.undoBtn.addEventListener('click', undo);
             el.redoBtn.addEventListener('click', redo);
@@ -2189,46 +2433,50 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
             });
             el.audioDropZone.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                el.audioDropZone.classList.add('border-indigo-400', 'bg-indigo-500/10');
+                el.audioDropZone.classList.add('border-pink-400', 'bg-pink-50');
             });
             el.audioDropZone.addEventListener('dragleave', () => {
-                el.audioDropZone.classList.remove('border-indigo-400', 'bg-indigo-500/10');
+                el.audioDropZone.classList.remove('border-pink-400', 'bg-pink-50');
             });
             el.audioDropZone.addEventListener('drop', (e) => {
                 e.preventDefault();
-                el.audioDropZone.classList.remove('border-indigo-400', 'bg-indigo-500/10');
+                el.audioDropZone.classList.remove('border-pink-400', 'bg-pink-50');
                 if (e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
             });
 
-            // 画像ドロップ＆選択
+            // 画像・動画ドロップ＆選択
             el.imageDropZone.addEventListener('click', (e) => {
                 if (e.target.closest('#clearImagesBtn')) return;
                 el.imageFileInput.click();
             });
             el.imageFileInput.addEventListener('change', (e) => {
-                handleImageFiles(e.target.files, false);
+                handleMediaFiles(e.target.files, false);
                 e.target.value = '';
             });
             el.imageDropZone.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                el.imageDropZone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+                el.imageDropZone.classList.add('border-emerald-400', 'bg-emerald-50');
             });
             el.imageDropZone.addEventListener('dragleave', () => {
-                el.imageDropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+                el.imageDropZone.classList.remove('border-emerald-400', 'bg-emerald-50');
             });
             el.imageDropZone.addEventListener('drop', (e) => {
                 e.preventDefault();
-                el.imageDropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
-                handleImageFiles(e.dataTransfer.files, false);
+                el.imageDropZone.classList.remove('border-emerald-400', 'bg-emerald-50');
+                handleMediaFiles(e.dataTransfer.files, false);
             });
             el.clearImagesBtn.addEventListener('click', () => {
                 pushHistory();
                 state.slides.forEach((s, i) => {
                     s.url = null;
+                    s.thumbUrl = null;
+                    s.mediaType = 'image';
+                    s.mediaDuration = null;
+                    s.muted = true;
                     s.name = defaultSlideName(i + 1);
                 });
                 recalculateSchedule();
-                showToast('スライド画像をクリアしました');
+                showToast('スライド画像・動画をクリアしました');
             });
 
             // 総スライド枚数の手動変更
@@ -2266,11 +2514,12 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                 if (!btn) return;
                 const rate = parseFloat(btn.dataset.rate) || 1;
                 el.audioPlayer.playbackRate = rate;
+                el.previewVideo.playbackRate = rate;
                 el.rateBtnGroup.querySelectorAll('.rate-btn').forEach(b => {
                     const active = b === btn;
                     b.className = active
-                        ? 'rate-btn px-2 py-1 rounded bg-indigo-600 text-white font-bold transition'
-                        : 'rate-btn px-2 py-1 rounded text-slate-400 hover:text-white transition';
+                        ? 'rate-btn px-2 py-1 rounded-lg bg-pink-500 text-white font-bold shadow-sm transition'
+                        : 'rate-btn px-2 py-1 rounded-lg text-slate-500 hover:text-pink-600 transition';
                 });
             });
 
@@ -2333,6 +2582,7 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
             });
 
             el.audioPlayer.addEventListener('ended', () => {
+                if (!el.previewVideo.paused) el.previewVideo.pause();
                 updatePlayButtonUI();
                 renderWaveformFrame();
             });
@@ -2422,7 +2672,7 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                 }
             });
 
-            // スライドテーブルのイベント委譲（クリック＆入力変更）
+            // スライドテーブルのイベント委譲
             el.scheduleTableBody.addEventListener('click', (e) => {
                 const tr = e.target.closest('tr[data-slide-idx]');
                 if (!tr) return;
@@ -2448,6 +2698,11 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                     setSlideAnchor(slideNum, targetTime);
                 } else if (act === 'slide-unpin-anchor') {
                     removeSlideAnchor(slideNum);
+                } else if (act === 'toggle-video-mute') {
+                    pushHistory();
+                    slideObj.muted = !slideObj.muted;
+                    recalculateSchedule();
+                    showToast(`Slide #${slideNum} の動画音声を${slideObj.muted ? '消音' : 'ON'}にしました`);
                 } else if (act === 'dur-minus') {
                     pushHistory();
                     const curDur = typeof slideObj.fixedDuration === 'number' ? slideObj.fixedDuration : item.duration;
@@ -2473,7 +2728,6 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                     if (state.slides.length <= MIN_SLIDES) return;
                     pushHistory();
                     state.slides.splice(idx, 1);
-                    // 削除したスライド以降のアンカー番号を詰める
                     state.anchors = state.anchors
                         .filter(a => a.slide !== slideNum)
                         .map(a => (a.slide > slideNum ? { ...a, slide: a.slide - 1 } : a));
@@ -2523,13 +2777,13 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
                 e.preventDefault();
                 const tr = e.target.closest('tr[data-slide-idx]');
                 if (!tr) return;
-                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-indigo-400'));
-                tr.classList.add('border-t-2', 'border-indigo-400');
+                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-pink-400'));
+                tr.classList.add('border-t-2', 'border-pink-400');
             });
             el.scheduleTableBody.addEventListener('drop', (e) => {
                 e.preventDefault();
                 const tr = e.target.closest('tr[data-slide-idx]');
-                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-indigo-400', 'opacity-40'));
+                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-pink-400', 'opacity-40'));
                 if (!tr || state.draggedSlideIdx === null) return;
                 const targetIdx = Number(tr.dataset.slideIdx);
                 const fromIdx = state.draggedSlideIdx;
@@ -2538,26 +2792,47 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
             });
             el.scheduleTableBody.addEventListener('dragend', () => {
                 state.draggedSlideIdx = null;
-                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-indigo-400', 'opacity-40'));
+                el.scheduleTableBody.querySelectorAll('tr').forEach(r => r.classList.remove('border-t-2', 'border-pink-400', 'opacity-40'));
             });
 
             // スライド追加・差替・固定解除・出力ボタン
             el.addSlideImageBtn.addEventListener('click', () => el.addSlideImageInput.click());
             el.addSlideImageInput.addEventListener('change', (e) => {
-                handleImageFiles(e.target.files, true);
+                handleMediaFiles(e.target.files, true);
                 e.target.value = '';
             });
-            el.replaceSlideImageInput.addEventListener('change', (e) => {
+            el.replaceSlideImageInput.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
                 const idx = state.replacingSlideIdx;
                 state.replacingSlideIdx = null;
                 e.target.value = '';
                 if (!file || idx === null || !state.slides[idx]) return;
-                pushHistory();
-                state.slides[idx].name = file.name;
-                state.slides[idx].url = URL.createObjectURL(file);
-                recalculateSchedule();
-                showToast(`Slide #${idx + 1} の画像を「${file.name}」に差し替えました`);
+
+                if (file.type.startsWith('video/')) {
+                    const probed = await probeVideoFile(file);
+                    pushHistory();
+                    const s = state.slides[idx];
+                    s.name = file.name;
+                    s.url = probed.url;
+                    s.mediaType = 'video';
+                    s.mediaDuration = probed.duration;
+                    s.fixedDuration = probed.duration;
+                    s.muted = true;
+                    s.thumbUrl = probed.thumbUrl;
+                    recalculateSchedule();
+                    showToast(`Slide #${idx + 1} を動画「${file.name}」(${probed.duration}s固定)に差し替えました`);
+                } else {
+                    pushHistory();
+                    const s = state.slides[idx];
+                    s.name = file.name;
+                    s.url = URL.createObjectURL(file);
+                    s.mediaType = 'image';
+                    s.mediaDuration = null;
+                    s.thumbUrl = null;
+                    s.muted = true;
+                    recalculateSchedule();
+                    showToast(`Slide #${idx + 1} を画像「${file.name}」に差し替えました`);
+                }
             });
             el.addEmptySlideBtn.addEventListener('click', () => {
                 if (state.slides.length >= MAX_SLIDES) return;
@@ -2576,6 +2851,7 @@ final_video.write_videofile("output_synced.mp4", fps=30, codec="libx264", audio_
             el.exportCsvBtn.addEventListener('click', exportCsv);
             el.copyMoviePyBtn.addEventListener('click', copyMoviePyCode);
             el.exportVideoBtn.addEventListener('click', exportVideo);
+
             // キーボードショートカット (Space / A / Ctrl+Z / Ctrl+Y / Esc)
             window.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !el.helpModal.classList.contains('hidden')) {
